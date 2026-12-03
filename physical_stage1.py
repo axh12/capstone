@@ -35,13 +35,14 @@ class ArduinoSerialStage1Connector:
 
     The connector is deliberately read-only unless ``enable_actuation`` is
     explicitly set.  The Arduino firmware must implement the line protocol
-    used here (``STATUS`` and ``PUMP ON/OFF``).  No command is sent during
-    construction or during a normal state read.
+    used here (``STATUS`` and ``PUMP ON/OFF``). ``p101`` represents the
+    commanded relay state because this hardware has no physical feedback
+    sensor. No command is sent during construction or a normal state read.
     """
 
-    _DISTANCE = re.compile(r"Distance:\s*(-?\d+(?:\.\d+)?)\s*cm", re.I)
+    _DISTANCE = re.compile(r"Distance:\s*(-?\d+(?:\.\d+)?)\s*cm(\*)?", re.I)
     _FLOW = re.compile(r"Flow:\s*(-?\d+(?:\.\d+)?)\s*L/(?:min|m)", re.I)
-    _PUMP = re.compile(r"Pump:\s*(ON|OFF)", re.I)
+    _PUMP = re.compile(r"Pump(?: command)?:\s*(ON|OFF)", re.I)
 
     def __init__(self, port: str, baudrate: int = 9600, timeout: float = 0.5,
                  *, enable_actuation: bool = False, startup_wait: float = 3.0):
@@ -71,8 +72,16 @@ class ArduinoSerialStage1Connector:
 
     @classmethod
     def _parse_line(cls, line: str, state: Dict[str, Any]) -> None:
-        if match := cls._DISTANCE.search(line):
-            state["LIT101"] = float(match.group(1))
+        if re.search(r"Distance:\s*NO ECHO", line, re.I):
+            state.pop("LIT101", None)
+        elif match := cls._DISTANCE.search(line):
+            distance = float(match.group(1))
+            if distance >= 0 and not match.group(2):
+                state["LIT101"] = distance
+            else:
+                # -1 is no echo; a trailing '*' marks a cached display value.
+                # Neither should be presented as a fresh level measurement.
+                state.pop("LIT101", None)
         if match := cls._FLOW.search(line):
             state["FIT101"] = float(match.group(1))
         if match := cls._PUMP.search(line):
@@ -95,9 +104,12 @@ class ArduinoSerialStage1Connector:
                 if not raw:
                     break
                 self._parse_line(raw.decode("utf-8", errors="replace"), state)
-                if {"LIT101", "FIT101", "p101"}.issubset(state):
+                # Distance is optional when the ultrasonic sensor reports
+                # its -1/no-echo sentinel. Flow and pump status are still
+                # useful and can be returned without fabricating a level.
+                if {"FIT101", "p101"}.issubset(state):
                     break
-        if not {"LIT101", "FIT101", "p101"}.issubset(state):
+        if not {"FIT101", "p101"}.issubset(state):
             raise TimeoutError(f"Incomplete Arduino status from {self.port}: {state}")
         return state
 

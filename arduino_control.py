@@ -34,13 +34,13 @@ def main() -> None:
         print("Remote control enable command sent")
     elif args.action == "remote-off":
         connector.set_remote_control(False)
-        print("Remote control disabled and pump-off command sent")
+        print("Automatic mode selected; pump will follow the distance thresholds")
     elif args.action == "pump-on":
         connector.set_pump(True)
         print("Pump-on command sent")
     else:
         connector.set_pump(False)
-        print("Pump-off command sent")
+        print("Pump-off command sent; remote mode is now enabled")
 
 
 if __name__ == "__main__":
