@@ -1,0 +1,66 @@
+{
+  "scoring_version": "normal_ecdf_tail_v2",
+  "feature_source": "swat-process",
+  "runtime_sklearn": "1.9.1",
+  "protocol": "chronological",
+  "split": {
+    "train_normal": 2160,
+    "calibration_normal": 720,
+    "test": 720,
+    "test_normal": 720,
+    "test_attack": 0,
+    "test_start": "2026-01-01T01:36:00+00:00"
+  },
+  "calibration_resolution": 0.0013869625520110957,
+  "target_fpr_supported": true,
+  "calibration": {
+    "threshold": 0.9943313280888478,
+    "samples": 720,
+    "confusion_matrix": {
+      "tn": 714,
+      "fp": 6,
+      "fn": 0,
+      "tp": 0
+    },
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "false_positive_rate": 0.008333333333333333
+  },
+  "held_out": {
+    "threshold": 0.9943313280888478,
+    "samples": 720,
+    "confusion_matrix": {
+      "tn": 720,
+      "fp": 0,
+      "fn": 0,
+      "tp": 0
+    },
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "false_positive_rate": 0.0
+  },
+  "ensemble_only_held_out": {
+    "threshold": 0.9943313280888478,
+    "samples": 720,
+    "confusion_matrix": {
+      "tn": 720,
+      "fp": 0,
+      "fn": 0,
+      "tp": 0
+    },
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "false_positive_rate": 0.0
+  },
+  "limitations": [
+    "Simulation-only calibration; not a replacement for historical SWaT evaluation.",
+    "Normal operating ranges are declared simulation assumptions, not physical safety limits.",
+    "No attack examples select the model or threshold.",
+    "Process-only observations cannot identify malicious intent in a legitimate actuator state.",
+    "Sustained process deviations may require multiple commands before detection."
+  ],
+  "calibration_domain": "synthetic-swat-twin"
+}

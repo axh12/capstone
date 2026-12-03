@@ -1,0 +1,11 @@
+{
+  "stages": {
+    "benign_simulated_and_forwarded": "PASS",
+    "unseen_actuator_simulated_blocked_and_rule_deployed": "PASS",
+    "repeat_abnormal_snort_drop_and_benign_forwarding": "PASS"
+  },
+  "detection_basis": "normal_actuator_support, not ensemble alone",
+  "sid": 1212700,
+  "snort_drop_time": "10/13/26-15:12:11.249632",
+  "scope": "Mock SCADA; not general zero-day validation"
+}

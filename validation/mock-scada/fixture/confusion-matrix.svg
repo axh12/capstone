@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="470" viewBox="0 0 620 470">
+<rect width="620" height="470" fill="white"/>
+<g font-family="sans-serif" text-anchor="middle" fill="#172536">
+<text x="310" y="30" font-size="22">Mock SCADA: fixed-fixture</text>
+<text x="270" y="75">Predicted normal</text><text x="450" y="75">Predicted attack</text>
+<text x="82" y="195">Actual normal</text><text x="82" y="325">Actual attack</text>
+<rect x="180" y="130" width="175" height="125" fill="#bfdfd5"/>
+<text x="267" y="180" font-size="18">TN</text>
+<text x="267" y="220" font-size="32">80</text>
+<rect x="360" y="130" width="175" height="125" fill="#f5cdc3"/>
+<text x="447" y="180" font-size="18">FP</text>
+<text x="447" y="220" font-size="32">0</text>
+<rect x="180" y="260" width="175" height="125" fill="#f5cdc3"/>
+<text x="267" y="310" font-size="18">FN</text>
+<text x="267" y="350" font-size="32">0</text>
+<rect x="360" y="260" width="175" height="125" fill="#bfdfd5"/>
+<text x="447" y="310" font-size="18">TP</text>
+<text x="447" y="350" font-size="32">40</text>
+<text x="310" y="420">n=120 | Precision 100.0% | Recall 100.0%</text>
+<text x="310" y="450" font-size="13">Synthetic local scenarios; not real-world detection accuracy</text></g></svg>

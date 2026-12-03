@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="590" viewBox="0 0 820 590">
+<rect width="820" height="590" fill="#f8fafc"/>
+<g font-family="sans-serif" fill="#172536" text-anchor="middle">
+<text x="410" y="38" font-size="25" font-weight="bold">Stage-1 test-level confusion matrix</text>
+<text x="410" y="72">15 named scenarios: 13 passed, 2 failed</text>
+<text x="340" y="117">Permitted / not detected</text>
+<text x="590" y="117">Detected / blocked</text>
+<text x="105" y="225">Benign tests</text>
+<text x="105" y="385">Malicious tests</text>
+<rect x="220" y="140" width="235" height="145" rx="8" fill="#c6e8dc"/>
+<text x="337" y="176" font-size="19">TN · PASS</text>
+<text x="337" y="243" font-size="43">4</text>
+<rect x="470" y="140" width="235" height="145" rx="8" fill="#f7cec6"/>
+<text x="587" y="176" font-size="19">FP · FAIL</text>
+<text x="587" y="243" font-size="43">1</text>
+<rect x="220" y="300" width="235" height="145" rx="8" fill="#f7cec6"/>
+<text x="337" y="336" font-size="19">FN · FAIL</text>
+<text x="337" y="403" font-size="43">1</text>
+<rect x="470" y="300" width="235" height="145" rx="8" fill="#c6e8dc"/>
+<text x="587" y="336" font-size="19">TP · PASS</text>
+<text x="587" y="403" font-size="43">9</text>
+<text x="410" y="480">Scenario pass rate 86.67% · Precision 90% · Recall 90%</text>
+<text x="410" y="515" font-size="14">One scenario = one test; no packet counts in this matrix.</text>
+<text x="410" y="545" font-size="14">Draining passes eventual detection; 224 earlier malicious requests passed.</text>
+<text x="410" y="575" font-size="13">Development regression; not first-packet prevention or independent ML accuracy.</text>
+</g></svg>

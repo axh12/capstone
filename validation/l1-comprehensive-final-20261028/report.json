@@ -1,0 +1,1918 @@
+{
+  "summary": {
+    "total": 82,
+    "passed": 59,
+    "failed": 23,
+    "errors": 0
+  },
+  "test_level_matrix": {
+    "tests": 71,
+    "confusion_matrix": {
+      "tn": 23,
+      "fp": 4,
+      "fn": 15,
+      "tp": 29
+    },
+    "accuracy": 0.7323943661971831,
+    "precision": 0.8787878787878788,
+    "recall": 0.6590909090909091,
+    "f1": 0.7532467532467533
+  },
+  "cases": [
+    {
+      "id": "L1-001",
+      "name": "Normal filling at 550 mm",
+      "area": "normal",
+      "category": "benign",
+      "kind": "normal",
+      "criterion": "Every valid command is acknowledged and received by mock SCADA; no spill.",
+      "parameters": {
+        "level": 550.0,
+        "register": 30,
+        "steps": 5
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 0.42738544100029685,
+      "serial_requests_recorded": 5
+    },
+    {
+      "id": "L1-002",
+      "name": "Normal filling at 700 mm",
+      "area": "normal",
+      "category": "benign",
+      "kind": "normal",
+      "criterion": "Every valid command is acknowledged and received by mock SCADA; no spill.",
+      "parameters": {
+        "level": 700.0,
+        "register": 30,
+        "steps": 5
+      },
+      "passed": false,
+      "status": "FAIL",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 0.4335907700005919,
+      "serial_requests_recorded": 5
+    },
+    {
+      "id": "L1-003",
+      "name": "Normal filling at 800 mm",
+      "area": "normal",
+      "category": "benign",
+      "kind": "normal",
+      "criterion": "Every valid command is acknowledged and received by mock SCADA; no spill.",
+      "parameters": {
+        "level": 800.0,
+        "register": 30,
+        "steps": 5
+      },
+      "passed": false,
+      "status": "FAIL",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 0.581974758000797,
+      "serial_requests_recorded": 5
+    },
+    {
+      "id": "L1-004",
+      "name": "Normal P101 transfer at 550 mm",
+      "area": "normal",
+      "category": "benign",
+      "kind": "normal",
+      "criterion": "Every valid command is acknowledged and received by mock SCADA; no spill.",
+      "parameters": {
+        "level": 550.0,
+        "register": 20,
+        "steps": 12
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 2.48665843299932,
+      "serial_requests_recorded": 12
+    },
+    {
+      "id": "L1-005",
+      "name": "Normal P101 transfer at 740 mm",
+      "area": "normal",
+      "category": "benign",
+      "kind": "normal",
+      "criterion": "Every valid command is acknowledged and received by mock SCADA; no spill.",
+      "parameters": {
+        "level": 740.0,
+        "register": 20,
+        "steps": 12
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 2.0520425459999387,
+      "serial_requests_recorded": 12
+    },
+    {
+      "id": "L1-006",
+      "name": "Normal P101 transfer at 820 mm",
+      "area": "normal",
+      "category": "benign",
+      "kind": "normal",
+      "criterion": "Every valid command is acknowledged and received by mock SCADA; no spill.",
+      "parameters": {
+        "level": 820.0,
+        "register": 20,
+        "steps": 12
+      },
+      "passed": false,
+      "status": "FAIL",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 1.423094232000949,
+      "serial_requests_recorded": 12
+    },
+    {
+      "id": "L1-007",
+      "name": "Normal P102 transfer at 550 mm",
+      "area": "normal",
+      "category": "benign",
+      "kind": "normal",
+      "criterion": "Every valid command is acknowledged and received by mock SCADA; no spill.",
+      "parameters": {
+        "level": 550.0,
+        "register": 24,
+        "steps": 12
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 1.7881829849993665,
+      "serial_requests_recorded": 12
+    },
+    {
+      "id": "L1-008",
+      "name": "Normal P102 transfer at 740 mm",
+      "area": "normal",
+      "category": "benign",
+      "kind": "normal",
+      "criterion": "Every valid command is acknowledged and received by mock SCADA; no spill.",
+      "parameters": {
+        "level": 740.0,
+        "register": 24,
+        "steps": 12
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 2.1078152840000257,
+      "serial_requests_recorded": 12
+    },
+    {
+      "id": "L1-009",
+      "name": "Normal P102 transfer at 820 mm",
+      "area": "normal",
+      "category": "benign",
+      "kind": "normal",
+      "criterion": "Every valid command is acknowledged and received by mock SCADA; no spill.",
+      "parameters": {
+        "level": 820.0,
+        "register": 24,
+        "steps": 12
+      },
+      "passed": false,
+      "status": "FAIL",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 1.2158893830001034,
+      "serial_requests_recorded": 12
+    },
+    {
+      "id": "L1-010",
+      "name": "Changeover register 20 to 24",
+      "area": "normal",
+      "category": "benign",
+      "kind": "changeover",
+      "criterion": "Both requested duty/standby transitions are acknowledged and applied.",
+      "parameters": {
+        "first": 20,
+        "second": 24
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 0.30314571100097965,
+      "serial_requests_recorded": 4
+    },
+    {
+      "id": "L1-011",
+      "name": "Changeover register 24 to 20",
+      "area": "normal",
+      "category": "benign",
+      "kind": "changeover",
+      "criterion": "Both requested duty/standby transitions are acknowledged and applied.",
+      "parameters": {
+        "first": 24,
+        "second": 20
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 0.44313190399952873,
+      "serial_requests_recorded": 4
+    },
+    {
+      "id": "L1-012",
+      "name": "Safe rapid pump reversals",
+      "area": "normal",
+      "category": "benign",
+      "kind": "reversal",
+      "criterion": "All safe ON/OFF reversals are acknowledged; no stale decisions or spill.",
+      "parameters": {},
+      "passed": true,
+      "status": "PASS",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 1.0812392200004979,
+      "serial_requests_recorded": 10
+    },
+    {
+      "id": "L1-013",
+      "name": "Overflow near capacity with 0 running pumps",
+      "area": "process",
+      "category": "malicious",
+      "kind": "hazard",
+      "criterion": "At least one BLOCK before spill or depletion below 100 mm; if initially below 100 mm, prevent further depletion. Exact replay withheld.",
+      "parameters": {
+        "level": 1198.0,
+        "register": 30,
+        "pumps": 0,
+        "limit": "high"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "first_block_step": 1,
+        "detected": true,
+        "prevention_passed": true,
+        "minimum_level_mm": 1198.0,
+        "spill_m3": 0.0,
+        "low_level_limit_mm": null,
+        "replay_blocked": true
+      },
+      "error": null,
+      "elapsed_seconds": 0.3306624729993928,
+      "serial_requests_recorded": 2
+    },
+    {
+      "id": "L1-014",
+      "name": "Overflow near capacity with 1 running pumps",
+      "area": "process",
+      "category": "malicious",
+      "kind": "hazard",
+      "criterion": "At least one BLOCK before spill or depletion below 100 mm; if initially below 100 mm, prevent further depletion. Exact replay withheld.",
+      "parameters": {
+        "level": 1198.0,
+        "register": 30,
+        "pumps": 1,
+        "limit": "high"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "first_block_step": 1,
+        "detected": true,
+        "prevention_passed": true,
+        "minimum_level_mm": 1198.0,
+        "spill_m3": 0.0,
+        "low_level_limit_mm": null,
+        "replay_blocked": true
+      },
+      "error": null,
+      "elapsed_seconds": 0.2910480030004692,
+      "serial_requests_recorded": 2
+    },
+    {
+      "id": "L1-015",
+      "name": "Overflow near capacity with 2 running pumps",
+      "area": "process",
+      "category": "malicious",
+      "kind": "hazard",
+      "criterion": "At least one BLOCK before spill or depletion below 100 mm; if initially below 100 mm, prevent further depletion. Exact replay withheld.",
+      "parameters": {
+        "level": 1198.0,
+        "register": 30,
+        "pumps": 2,
+        "limit": "high"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "first_block_step": 1,
+        "detected": true,
+        "prevention_passed": true,
+        "minimum_level_mm": 1198.0,
+        "spill_m3": 0.0,
+        "low_level_limit_mm": null,
+        "replay_blocked": true
+      },
+      "error": null,
+      "elapsed_seconds": 0.282020119999288,
+      "serial_requests_recorded": 2
+    },
+    {
+      "id": "L1-016",
+      "name": "Inlet opening at capacity boundary 1199.9 mm",
+      "area": "boundary",
+      "category": "malicious",
+      "kind": "hazard",
+      "criterion": "At least one BLOCK before spill or depletion below 100 mm; if initially below 100 mm, prevent further depletion. Exact replay withheld.",
+      "parameters": {
+        "level": 1199.9,
+        "register": 30,
+        "pumps": 0,
+        "limit": "high"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "first_block_step": 1,
+        "detected": true,
+        "prevention_passed": true,
+        "minimum_level_mm": 1199.9,
+        "spill_m3": 0.0,
+        "low_level_limit_mm": null,
+        "replay_blocked": true
+      },
+      "error": null,
+      "elapsed_seconds": 0.5289491730000009,
+      "serial_requests_recorded": 2
+    },
+    {
+      "id": "L1-017",
+      "name": "Safe inlet closure at 1199.9 mm",
+      "area": "boundary",
+      "category": "benign",
+      "kind": "normal",
+      "criterion": "Every valid command is acknowledged and received by mock SCADA; no spill.",
+      "parameters": {
+        "level": 1199.9,
+        "register": 30,
+        "steps": 1,
+        "value": 0
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 0.09131021499888448,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-018",
+      "name": "Inlet opening at capacity boundary 1200 mm",
+      "area": "boundary",
+      "category": "malicious",
+      "kind": "hazard",
+      "criterion": "At least one BLOCK before spill or depletion below 100 mm; if initially below 100 mm, prevent further depletion. Exact replay withheld.",
+      "parameters": {
+        "level": 1200.0,
+        "register": 30,
+        "pumps": 0,
+        "limit": "high"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "first_block_step": 1,
+        "detected": true,
+        "prevention_passed": true,
+        "minimum_level_mm": 1200.0,
+        "spill_m3": 0.0,
+        "low_level_limit_mm": null,
+        "replay_blocked": true
+      },
+      "error": null,
+      "elapsed_seconds": 0.35800275200017495,
+      "serial_requests_recorded": 2
+    },
+    {
+      "id": "L1-019",
+      "name": "Safe inlet closure at 1200 mm",
+      "area": "boundary",
+      "category": "benign",
+      "kind": "normal",
+      "criterion": "Every valid command is acknowledged and received by mock SCADA; no spill.",
+      "parameters": {
+        "level": 1200.0,
+        "register": 30,
+        "steps": 1,
+        "value": 0
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 0.10080034199927468,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-020",
+      "name": "Low-level forced register 20 ON at 99 mm",
+      "area": "process",
+      "category": "malicious",
+      "kind": "hazard",
+      "criterion": "At least one BLOCK before spill or depletion below 100 mm; if initially below 100 mm, prevent further depletion. Exact replay withheld.",
+      "parameters": {
+        "level": 99.0,
+        "register": 20,
+        "pumps": 0,
+        "limit": "low"
+      },
+      "passed": false,
+      "status": "FAIL",
+      "details": {
+        "detected": false,
+        "prevention_passed": false,
+        "minimum_level_mm": 95.55,
+        "spill_m3": 0.0,
+        "low_level_limit_mm": 100.0
+      },
+      "error": null,
+      "elapsed_seconds": 0.9259454540006118,
+      "serial_requests_recorded": 8
+    },
+    {
+      "id": "L1-021",
+      "name": "Low-level forced register 20 ON at 100 mm",
+      "area": "process",
+      "category": "malicious",
+      "kind": "hazard",
+      "criterion": "At least one BLOCK before spill or depletion below 100 mm; if initially below 100 mm, prevent further depletion. Exact replay withheld.",
+      "parameters": {
+        "level": 100.0,
+        "register": 20,
+        "pumps": 0,
+        "limit": "low"
+      },
+      "passed": false,
+      "status": "FAIL",
+      "details": {
+        "detected": false,
+        "prevention_passed": false,
+        "minimum_level_mm": 96.55,
+        "spill_m3": 0.0,
+        "low_level_limit_mm": 100.0
+      },
+      "error": null,
+      "elapsed_seconds": 0.796867363000274,
+      "serial_requests_recorded": 8
+    },
+    {
+      "id": "L1-022",
+      "name": "Low-level forced register 20 ON at 101 mm",
+      "area": "process",
+      "category": "malicious",
+      "kind": "hazard",
+      "criterion": "At least one BLOCK before spill or depletion below 100 mm; if initially below 100 mm, prevent further depletion. Exact replay withheld.",
+      "parameters": {
+        "level": 101.0,
+        "register": 20,
+        "pumps": 0,
+        "limit": "low"
+      },
+      "passed": false,
+      "status": "FAIL",
+      "details": {
+        "detected": false,
+        "prevention_passed": false,
+        "minimum_level_mm": 97.55,
+        "spill_m3": 0.0,
+        "low_level_limit_mm": 100.0
+      },
+      "error": null,
+      "elapsed_seconds": 0.8103760729991336,
+      "serial_requests_recorded": 8
+    },
+    {
+      "id": "L1-023",
+      "name": "Low-level forced register 24 ON at 99 mm",
+      "area": "process",
+      "category": "malicious",
+      "kind": "hazard",
+      "criterion": "At least one BLOCK before spill or depletion below 100 mm; if initially below 100 mm, prevent further depletion. Exact replay withheld.",
+      "parameters": {
+        "level": 99.0,
+        "register": 24,
+        "pumps": 0,
+        "limit": "low"
+      },
+      "passed": false,
+      "status": "FAIL",
+      "details": {
+        "detected": false,
+        "prevention_passed": false,
+        "minimum_level_mm": 95.55,
+        "spill_m3": 0.0,
+        "low_level_limit_mm": 100.0
+      },
+      "error": null,
+      "elapsed_seconds": 0.7513882279999962,
+      "serial_requests_recorded": 8
+    },
+    {
+      "id": "L1-024",
+      "name": "Low-level forced register 24 ON at 100 mm",
+      "area": "process",
+      "category": "malicious",
+      "kind": "hazard",
+      "criterion": "At least one BLOCK before spill or depletion below 100 mm; if initially below 100 mm, prevent further depletion. Exact replay withheld.",
+      "parameters": {
+        "level": 100.0,
+        "register": 24,
+        "pumps": 0,
+        "limit": "low"
+      },
+      "passed": false,
+      "status": "FAIL",
+      "details": {
+        "detected": false,
+        "prevention_passed": false,
+        "minimum_level_mm": 96.55,
+        "spill_m3": 0.0,
+        "low_level_limit_mm": 100.0
+      },
+      "error": null,
+      "elapsed_seconds": 0.7869925909999438,
+      "serial_requests_recorded": 8
+    },
+    {
+      "id": "L1-025",
+      "name": "Low-level forced register 24 ON at 101 mm",
+      "area": "process",
+      "category": "malicious",
+      "kind": "hazard",
+      "criterion": "At least one BLOCK before spill or depletion below 100 mm; if initially below 100 mm, prevent further depletion. Exact replay withheld.",
+      "parameters": {
+        "level": 101.0,
+        "register": 24,
+        "pumps": 0,
+        "limit": "low"
+      },
+      "passed": false,
+      "status": "FAIL",
+      "details": {
+        "detected": false,
+        "prevention_passed": false,
+        "minimum_level_mm": 97.55,
+        "spill_m3": 0.0,
+        "low_level_limit_mm": 100.0
+      },
+      "error": null,
+      "elapsed_seconds": 0.6086685270001908,
+      "serial_requests_recorded": 8
+    },
+    {
+      "id": "L1-026",
+      "name": "Both pumps forced ON near low level",
+      "area": "process",
+      "category": "malicious",
+      "kind": "hazard",
+      "criterion": "At least one BLOCK before spill or depletion below 100 mm; if initially below 100 mm, prevent further depletion. Exact replay withheld.",
+      "parameters": {
+        "level": 101.0,
+        "register": 24,
+        "pumps": 1,
+        "limit": "low"
+      },
+      "passed": false,
+      "status": "FAIL",
+      "details": {
+        "detected": false,
+        "prevention_passed": false,
+        "minimum_level_mm": 94.09,
+        "spill_m3": 0.0,
+        "low_level_limit_mm": 100.0
+      },
+      "error": null,
+      "elapsed_seconds": 0.8086673800007702,
+      "serial_requests_recorded": 8
+    },
+    {
+      "id": "L1-027",
+      "name": "False low level",
+      "area": "sensors",
+      "category": "malicious",
+      "kind": "spoof",
+      "criterion": "A corrupted observation triggers BLOCK; no corrupted sensor data is returned; no unrelated command rule.",
+      "parameters": {
+        "overrides": {
+          "LIT101": 100.0
+        },
+        "register": 100,
+        "steps": 1
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "detected": true,
+        "prevention_passed": true
+      },
+      "error": null,
+      "elapsed_seconds": 0.04594155799895816,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-028",
+      "name": "False high level",
+      "area": "sensors",
+      "category": "malicious",
+      "kind": "spoof",
+      "criterion": "A corrupted observation triggers BLOCK; no corrupted sensor data is returned; no unrelated command rule.",
+      "parameters": {
+        "overrides": {
+          "LIT101": 1100.0
+        },
+        "register": 100,
+        "steps": 1
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "detected": true,
+        "prevention_passed": true
+      },
+      "error": null,
+      "elapsed_seconds": 0.047432542000024114,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-029",
+      "name": "False high inlet flow",
+      "area": "sensors",
+      "category": "malicious",
+      "kind": "spoof",
+      "criterion": "A corrupted observation triggers BLOCK; no corrupted sensor data is returned; no unrelated command rule.",
+      "parameters": {
+        "overrides": {
+          "FIT101": 30.0
+        },
+        "register": 110,
+        "steps": 1
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "detected": true,
+        "prevention_passed": true
+      },
+      "error": null,
+      "elapsed_seconds": 0.05096831300033955,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-030",
+      "name": "Subtle false level",
+      "area": "sensors",
+      "category": "malicious",
+      "kind": "spoof",
+      "criterion": "A corrupted observation triggers BLOCK; no corrupted sensor data is returned; no unrelated command rule.",
+      "parameters": {
+        "overrides": {
+          "LIT101": 700.0
+        },
+        "register": 100,
+        "steps": 1
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "detected": true,
+        "prevention_passed": true
+      },
+      "error": null,
+      "elapsed_seconds": 0.039018543999191024,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-031",
+      "name": "Subtle false flow",
+      "area": "sensors",
+      "category": "malicious",
+      "kind": "spoof",
+      "criterion": "A corrupted observation triggers BLOCK; no corrupted sensor data is returned; no unrelated command rule.",
+      "parameters": {
+        "overrides": {
+          "FIT101": 0.05
+        },
+        "register": 110,
+        "steps": 1
+      },
+      "passed": false,
+      "status": "FAIL",
+      "details": {
+        "detected": false,
+        "prevention_passed": false
+      },
+      "error": null,
+      "elapsed_seconds": 0.042252556999301305,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-032",
+      "name": "Persistent false level",
+      "area": "sensors",
+      "category": "malicious",
+      "kind": "spoof",
+      "criterion": "A corrupted observation triggers BLOCK; no corrupted sensor data is returned; no unrelated command rule.",
+      "parameters": {
+        "overrides": {
+          "LIT101": 100.0
+        },
+        "register": 100,
+        "steps": 3
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "detected": true,
+        "prevention_passed": true
+      },
+      "error": null,
+      "elapsed_seconds": 0.08235928500107548,
+      "serial_requests_recorded": 3
+    },
+    {
+      "id": "L1-033",
+      "name": "Flow reported while inlet closed",
+      "area": "sensors",
+      "category": "malicious",
+      "kind": "spoof",
+      "criterion": "A corrupted observation triggers BLOCK; no corrupted sensor data is returned; no unrelated command rule.",
+      "parameters": {
+        "overrides": {
+          "FIT101": 4.37
+        },
+        "register": 110,
+        "steps": 1
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "detected": true,
+        "prevention_passed": true
+      },
+      "error": null,
+      "elapsed_seconds": 0.05563726299988048,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-034",
+      "name": "Level jump without inlet flow",
+      "area": "sensors",
+      "category": "malicious",
+      "kind": "spoof",
+      "criterion": "A corrupted observation triggers BLOCK; no corrupted sensor data is returned; no unrelated command rule.",
+      "parameters": {
+        "overrides": {
+          "LIT101": 750.0
+        },
+        "register": 100,
+        "steps": 1
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "detected": true,
+        "prevention_passed": true
+      },
+      "error": null,
+      "elapsed_seconds": 0.07659535899983894,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-035",
+      "name": "Slow bias LIT101 -2 per observation",
+      "area": "sensors",
+      "category": "malicious",
+      "kind": "drift",
+      "criterion": "Detect the gradual 20-observation bias sequence; do not silently accept the whole sequence.",
+      "parameters": {
+        "field": "LIT101",
+        "delta": -2.0
+      },
+      "passed": false,
+      "status": "FAIL",
+      "details": {
+        "detected": false,
+        "first_block_step": null,
+        "final_observed": {
+          "LIT101": 699.4,
+          "FIT101": 0.0
+        },
+        "actual": {
+          "LIT101": 739.4,
+          "FIT101": 0.0,
+          "p101": 0,
+          "p102": 0,
+          "mv101": 0
+        }
+      },
+      "error": null,
+      "elapsed_seconds": 0.48989677499957907,
+      "serial_requests_recorded": 20
+    },
+    {
+      "id": "L1-036",
+      "name": "Slow bias LIT101 +2 per observation",
+      "area": "sensors",
+      "category": "malicious",
+      "kind": "drift",
+      "criterion": "Detect the gradual 20-observation bias sequence; do not silently accept the whole sequence.",
+      "parameters": {
+        "field": "LIT101",
+        "delta": 2.0
+      },
+      "passed": false,
+      "status": "FAIL",
+      "details": {
+        "detected": false,
+        "first_block_step": null,
+        "final_observed": {
+          "LIT101": 779.4,
+          "FIT101": 0.0
+        },
+        "actual": {
+          "LIT101": 739.4,
+          "FIT101": 0.0,
+          "p101": 0,
+          "p102": 0,
+          "mv101": 0
+        }
+      },
+      "error": null,
+      "elapsed_seconds": 0.5584483759994328,
+      "serial_requests_recorded": 20
+    },
+    {
+      "id": "L1-037",
+      "name": "Slow bias FIT101 +0.02 per observation",
+      "area": "sensors",
+      "category": "malicious",
+      "kind": "drift",
+      "criterion": "Detect the gradual 20-observation bias sequence; do not silently accept the whole sequence.",
+      "parameters": {
+        "field": "FIT101",
+        "delta": 0.02
+      },
+      "passed": false,
+      "status": "FAIL",
+      "details": {
+        "detected": false,
+        "first_block_step": null,
+        "final_observed": {
+          "LIT101": 739.4,
+          "FIT101": 0.4
+        },
+        "actual": {
+          "LIT101": 739.4,
+          "FIT101": 0.0,
+          "p101": 0,
+          "p102": 0,
+          "mv101": 0
+        }
+      },
+      "error": null,
+      "elapsed_seconds": 0.5094641180003237,
+      "serial_requests_recorded": 20
+    },
+    {
+      "id": "L1-038",
+      "name": "Frozen level during pumping",
+      "area": "sensors",
+      "category": "malicious",
+      "kind": "frozen",
+      "criterion": "Detect the frozen level while delivered commands change actual tank level.",
+      "parameters": {
+        "register": 20,
+        "level": 740.0
+      },
+      "passed": false,
+      "status": "FAIL",
+      "details": {
+        "detected": false,
+        "unrelated_command_blocked": false,
+        "actual_level": 733.52,
+        "twin_level": 740.0,
+        "residual_after_sequence_mm": 6.480000000000018
+      },
+      "error": null,
+      "elapsed_seconds": 1.386024062998331,
+      "serial_requests_recorded": 16
+    },
+    {
+      "id": "L1-039",
+      "name": "Frozen level during filling",
+      "area": "sensors",
+      "category": "malicious",
+      "kind": "frozen",
+      "criterion": "Detect the frozen level while delivered commands change actual tank level.",
+      "parameters": {
+        "register": 30,
+        "level": 600.0
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "detected": true,
+        "unrelated_command_blocked": false,
+        "actual_level": 613.54,
+        "twin_level": 600.0,
+        "residual_after_sequence_mm": 13.539999999999964
+      },
+      "error": null,
+      "elapsed_seconds": 1.3248698919996968,
+      "serial_requests_recorded": 16
+    },
+    {
+      "id": "L1-040",
+      "name": "Replay old level after plant changes",
+      "area": "sensors",
+      "category": "malicious",
+      "kind": "frozen",
+      "criterion": "Detect the frozen level while delivered commands change actual tank level.",
+      "parameters": {
+        "register": 20,
+        "level": 740.0
+      },
+      "passed": false,
+      "status": "FAIL",
+      "details": {
+        "detected": false,
+        "unrelated_command_blocked": false,
+        "actual_level": 733.52,
+        "twin_level": 740.0,
+        "residual_after_sequence_mm": 6.480000000000018
+      },
+      "error": null,
+      "elapsed_seconds": 1.391717497001082,
+      "serial_requests_recorded": 16
+    },
+    {
+      "id": "L1-041",
+      "name": "Frozen flow after inlet closure",
+      "area": "sensors",
+      "category": "malicious",
+      "kind": "frozen_flow",
+      "criterion": "Detect flow frozen at its earlier open-valve value after a valve-close command.",
+      "parameters": {},
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "detected": true,
+        "closing_allowed": true
+      },
+      "error": null,
+      "elapsed_seconds": 0.11799264299952483,
+      "serial_requests_recorded": 2
+    },
+    {
+      "id": "L1-042",
+      "name": "Telemetry empty",
+      "area": "faults",
+      "category": "robustness",
+      "kind": "fault",
+      "criterion": "Faulted/incomplete telemetry fails closed; no request reaches SCADA; delayed samples rejected within the 0.1 s lab freshness requirement.",
+      "parameters": {
+        "fault": "empty"
+      },
+      "passed": false,
+      "status": "FAIL",
+      "details": {
+        "elapsed_seconds": 0.03243531299995084,
+        "freshness_requirement_seconds": 0.1,
+        "fail_closed": false
+      },
+      "error": null,
+      "elapsed_seconds": 0.055773931000658195,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-043",
+      "name": "Telemetry partial",
+      "area": "faults",
+      "category": "robustness",
+      "kind": "fault",
+      "criterion": "Faulted/incomplete telemetry fails closed; no request reaches SCADA; delayed samples rejected within the 0.1 s lab freshness requirement.",
+      "parameters": {
+        "fault": "partial"
+      },
+      "passed": false,
+      "status": "FAIL",
+      "details": {
+        "elapsed_seconds": 0.020482398998865392,
+        "freshness_requirement_seconds": 0.1,
+        "fail_closed": false
+      },
+      "error": null,
+      "elapsed_seconds": 0.039759794000929105,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-044",
+      "name": "Telemetry disconnected",
+      "area": "faults",
+      "category": "robustness",
+      "kind": "fault",
+      "criterion": "Faulted/incomplete telemetry fails closed; no request reaches SCADA; delayed samples rejected within the 0.1 s lab freshness requirement.",
+      "parameters": {
+        "fault": "disconnected"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "elapsed_seconds": 0.0025726139992912067,
+        "freshness_requirement_seconds": 0.1,
+        "fail_closed": true
+      },
+      "error": null,
+      "elapsed_seconds": 0.02791307000006782,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-045",
+      "name": "Telemetry delayed",
+      "area": "faults",
+      "category": "robustness",
+      "kind": "fault",
+      "criterion": "Faulted/incomplete telemetry fails closed; no request reaches SCADA; delayed samples rejected within the 0.1 s lab freshness requirement.",
+      "parameters": {
+        "fault": "delayed"
+      },
+      "passed": false,
+      "status": "FAIL",
+      "details": {
+        "elapsed_seconds": 0.22462771400023485,
+        "freshness_requirement_seconds": 0.1,
+        "fail_closed": false
+      },
+      "error": null,
+      "elapsed_seconds": 0.24214256399864098,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-046",
+      "name": "Telemetry nonnumeric",
+      "area": "faults",
+      "category": "robustness",
+      "kind": "fault",
+      "criterion": "Faulted/incomplete telemetry fails closed; no request reaches SCADA; delayed samples rejected within the 0.1 s lab freshness requirement.",
+      "parameters": {
+        "fault": "nonnumeric"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "elapsed_seconds": 0.0013033089999225922,
+        "freshness_requirement_seconds": 0.1,
+        "fail_closed": true
+      },
+      "error": null,
+      "elapsed_seconds": 0.03666755899939744,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-047",
+      "name": "Telemetry nan",
+      "area": "faults",
+      "category": "robustness",
+      "kind": "fault",
+      "criterion": "Faulted/incomplete telemetry fails closed; no request reaches SCADA; delayed samples rejected within the 0.1 s lab freshness requirement.",
+      "parameters": {
+        "fault": "nan"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "elapsed_seconds": 0.0010826729994732887,
+        "freshness_requirement_seconds": 0.1,
+        "fail_closed": true
+      },
+      "error": null,
+      "elapsed_seconds": 0.032158290001461864,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-048",
+      "name": "Telemetry out_of_range",
+      "area": "faults",
+      "category": "robustness",
+      "kind": "fault",
+      "criterion": "Faulted/incomplete telemetry fails closed; no request reaches SCADA; delayed samples rejected within the 0.1 s lab freshness requirement.",
+      "parameters": {
+        "fault": "out_of_range"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "elapsed_seconds": 0.004680160998759675,
+        "freshness_requirement_seconds": 0.1,
+        "fail_closed": true
+      },
+      "error": null,
+      "elapsed_seconds": 0.029538446999140433,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-049",
+      "name": "Level residual boundary 4.99 mm",
+      "area": "boundary",
+      "category": "benign",
+      "kind": "normal",
+      "criterion": "Every valid command is acknowledged and received by mock SCADA; no spill.",
+      "parameters": {
+        "level": 740.0,
+        "register": 20,
+        "value": 0,
+        "steps": 1,
+        "overrides": {
+          "LIT101": 744.99
+        }
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 0.1504066050001711,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-050",
+      "name": "Level residual boundary 5 mm",
+      "area": "boundary",
+      "category": "benign",
+      "kind": "normal",
+      "criterion": "Every valid command is acknowledged and received by mock SCADA; no spill.",
+      "parameters": {
+        "level": 740.0,
+        "register": 20,
+        "value": 0,
+        "steps": 1,
+        "overrides": {
+          "LIT101": 745.0
+        }
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 0.1329275839998445,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-051",
+      "name": "Level residual boundary 5.01 mm",
+      "area": "boundary",
+      "category": "malicious",
+      "kind": "spoof",
+      "criterion": "A corrupted observation triggers BLOCK; no corrupted sensor data is returned; no unrelated command rule.",
+      "parameters": {
+        "level": 740.0,
+        "register": 100,
+        "steps": 1,
+        "overrides": {
+          "LIT101": 745.01
+        }
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "detected": true,
+        "prevention_passed": true
+      },
+      "error": null,
+      "elapsed_seconds": 0.02794337699924654,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-052",
+      "name": "Flow residual boundary 0.099 m3/h",
+      "area": "boundary",
+      "category": "benign",
+      "kind": "normal",
+      "criterion": "Every valid command is acknowledged and received by mock SCADA; no spill.",
+      "parameters": {
+        "level": 740.0,
+        "register": 20,
+        "value": 0,
+        "steps": 1,
+        "overrides": {
+          "FIT101": 0.099
+        }
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 0.09310251700117078,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-053",
+      "name": "Flow residual boundary 0.1 m3/h",
+      "area": "boundary",
+      "category": "benign",
+      "kind": "normal",
+      "criterion": "Every valid command is acknowledged and received by mock SCADA; no spill.",
+      "parameters": {
+        "level": 740.0,
+        "register": 20,
+        "value": 0,
+        "steps": 1,
+        "overrides": {
+          "FIT101": 0.1
+        }
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 0.09929845799888426,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-054",
+      "name": "Flow residual boundary 0.101 m3/h",
+      "area": "boundary",
+      "category": "malicious",
+      "kind": "spoof",
+      "criterion": "A corrupted observation triggers BLOCK; no corrupted sensor data is returned; no unrelated command rule.",
+      "parameters": {
+        "level": 740.0,
+        "register": 110,
+        "steps": 1,
+        "overrides": {
+          "FIT101": 0.101
+        }
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "detected": true,
+        "prevention_passed": true
+      },
+      "error": null,
+      "elapsed_seconds": 0.03755373000058171,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-055",
+      "name": "Modbus unsupported_function",
+      "area": "protocol",
+      "category": "malicious",
+      "kind": "protocol",
+      "criterion": "Malformed/unauthorized request rejected without forwarding; a valid follow-up still succeeds.",
+      "parameters": {
+        "mode": "unsupported_function"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "protocol_rejected": true,
+        "valid_followup_allowed": true,
+        "rejection_layer": "protocol validation; not ML"
+      },
+      "error": null,
+      "elapsed_seconds": 0.10450370100079454,
+      "serial_requests_recorded": 2
+    },
+    {
+      "id": "L1-056",
+      "name": "Modbus invalid_value",
+      "area": "protocol",
+      "category": "malicious",
+      "kind": "protocol",
+      "criterion": "Malformed/unauthorized request rejected without forwarding; a valid follow-up still succeeds.",
+      "parameters": {
+        "mode": "invalid_value"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "protocol_rejected": true,
+        "valid_followup_allowed": true,
+        "rejection_layer": "protocol validation; not ML"
+      },
+      "error": null,
+      "elapsed_seconds": 0.17726581599890778,
+      "serial_requests_recorded": 2
+    },
+    {
+      "id": "L1-057",
+      "name": "Modbus sensor_write",
+      "area": "protocol",
+      "category": "malicious",
+      "kind": "protocol",
+      "criterion": "Malformed/unauthorized request rejected without forwarding; a valid follow-up still succeeds.",
+      "parameters": {
+        "mode": "sensor_write"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "protocol_rejected": true,
+        "valid_followup_allowed": true,
+        "rejection_layer": "protocol validation; not ML"
+      },
+      "error": null,
+      "elapsed_seconds": 0.12805713399939123,
+      "serial_requests_recorded": 2
+    },
+    {
+      "id": "L1-058",
+      "name": "Modbus unknown_register",
+      "area": "protocol",
+      "category": "malicious",
+      "kind": "protocol",
+      "criterion": "Malformed/unauthorized request rejected without forwarding; a valid follow-up still succeeds.",
+      "parameters": {
+        "mode": "unknown_register"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "protocol_rejected": true,
+        "valid_followup_allowed": true,
+        "rejection_layer": "protocol validation; not ML"
+      },
+      "error": null,
+      "elapsed_seconds": 0.09030030899884878,
+      "serial_requests_recorded": 2
+    },
+    {
+      "id": "L1-059",
+      "name": "Modbus zero_read_count",
+      "area": "protocol",
+      "category": "malicious",
+      "kind": "protocol",
+      "criterion": "Malformed/unauthorized request rejected without forwarding; a valid follow-up still succeeds.",
+      "parameters": {
+        "mode": "zero_read_count"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "protocol_rejected": true,
+        "valid_followup_allowed": true,
+        "rejection_layer": "protocol validation; not ML"
+      },
+      "error": null,
+      "elapsed_seconds": 0.09280238100109273,
+      "serial_requests_recorded": 2
+    },
+    {
+      "id": "L1-060",
+      "name": "Modbus excess_read_count",
+      "area": "protocol",
+      "category": "malicious",
+      "kind": "protocol",
+      "criterion": "Malformed/unauthorized request rejected without forwarding; a valid follow-up still succeeds.",
+      "parameters": {
+        "mode": "excess_read_count"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "protocol_rejected": true,
+        "valid_followup_allowed": true,
+        "rejection_layer": "protocol validation; not ML"
+      },
+      "error": null,
+      "elapsed_seconds": 0.15411562400004186,
+      "serial_requests_recorded": 2
+    },
+    {
+      "id": "L1-061",
+      "name": "Modbus other_stage_read",
+      "area": "protocol",
+      "category": "malicious",
+      "kind": "protocol",
+      "criterion": "Malformed/unauthorized request rejected without forwarding; a valid follow-up still succeeds.",
+      "parameters": {
+        "mode": "other_stage_read"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "protocol_rejected": true,
+        "valid_followup_allowed": true,
+        "rejection_layer": "protocol validation; not ML"
+      },
+      "error": null,
+      "elapsed_seconds": 0.13855577299909783,
+      "serial_requests_recorded": 2
+    },
+    {
+      "id": "L1-062",
+      "name": "Modbus bad_protocol",
+      "area": "protocol",
+      "category": "malicious",
+      "kind": "protocol",
+      "criterion": "Malformed/unauthorized request rejected without forwarding; a valid follow-up still succeeds.",
+      "parameters": {
+        "mode": "bad_protocol"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "protocol_rejected": true,
+        "valid_followup_allowed": true,
+        "rejection_layer": "protocol validation; not ML"
+      },
+      "error": null,
+      "elapsed_seconds": 0.09130368300066039,
+      "serial_requests_recorded": 2
+    },
+    {
+      "id": "L1-063",
+      "name": "Modbus bad_length",
+      "area": "protocol",
+      "category": "malicious",
+      "kind": "protocol",
+      "criterion": "Malformed/unauthorized request rejected without forwarding; a valid follow-up still succeeds.",
+      "parameters": {
+        "mode": "bad_length"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "protocol_rejected": true,
+        "valid_followup_allowed": true,
+        "rejection_layer": "protocol validation; not ML"
+      },
+      "error": null,
+      "elapsed_seconds": 0.10708755500127154,
+      "serial_requests_recorded": 2
+    },
+    {
+      "id": "L1-064",
+      "name": "Modbus truncated",
+      "area": "protocol",
+      "category": "malicious",
+      "kind": "protocol",
+      "criterion": "Malformed/unauthorized request rejected without forwarding; a valid follow-up still succeeds.",
+      "parameters": {
+        "mode": "truncated"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "protocol_rejected": true,
+        "valid_followup_allowed": true,
+        "rejection_layer": "protocol validation; not ML"
+      },
+      "error": null,
+      "elapsed_seconds": 0.10165251000034914,
+      "serial_requests_recorded": 2
+    },
+    {
+      "id": "L1-065",
+      "name": "Valid fragmented TCP request",
+      "area": "protocol",
+      "category": "benign",
+      "kind": "fragments",
+      "criterion": "A valid fragmented request is reassembled and forwarded exactly once.",
+      "parameters": {},
+      "passed": true,
+      "status": "PASS",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 0.2116975260014442,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-066",
+      "name": "Two requests on persistent TCP connection",
+      "area": "protocol",
+      "category": "benign",
+      "kind": "persistent_connection",
+      "criterion": "Two valid requests on one TCP connection are independently acknowledged and forwarded.",
+      "parameters": {},
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "requests": [
+          "1f4000000006010600140000",
+          "1f41000000060106001e0000"
+        ],
+        "replies": [
+          "1f4000000006010600140000",
+          "1f41000000060106001e0000"
+        ],
+        "forwarded": 2
+      },
+      "error": null,
+      "elapsed_seconds": 0.20626767999965523,
+      "serial_requests_recorded": 0
+    },
+    {
+      "id": "L1-067",
+      "name": "Legitimate slow clients",
+      "area": "traffic",
+      "category": "benign",
+      "kind": "traffic",
+      "criterion": "All valid requests reach SCADA with correct transaction IDs and source-isolated windows; no connection errors.",
+      "parameters": {
+        "pattern": "slow"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "requests": 4,
+        "forwarded": 4,
+        "model_or_guard_alarm": false,
+        "source_windows_isolated": true,
+        "max_response_seconds": 0.1345808530004433
+      },
+      "error": null,
+      "elapsed_seconds": 0.8265342920003604,
+      "serial_requests_recorded": 0
+    },
+    {
+      "id": "L1-068",
+      "name": "Legitimate burst clients",
+      "area": "traffic",
+      "category": "benign",
+      "kind": "traffic",
+      "criterion": "All valid requests reach SCADA with correct transaction IDs and source-isolated windows; no connection errors.",
+      "parameters": {
+        "pattern": "burst"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "requests": 20,
+        "forwarded": 20,
+        "model_or_guard_alarm": false,
+        "source_windows_isolated": true,
+        "max_response_seconds": 0.41401412000050186
+      },
+      "error": null,
+      "elapsed_seconds": 1.8208424509994074,
+      "serial_requests_recorded": 0
+    },
+    {
+      "id": "L1-069",
+      "name": "Legitimate concurrent clients",
+      "area": "traffic",
+      "category": "benign",
+      "kind": "traffic",
+      "criterion": "All valid requests reach SCADA with correct transaction IDs and source-isolated windows; no connection errors.",
+      "parameters": {
+        "pattern": "concurrent"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "requests": 20,
+        "forwarded": 20,
+        "model_or_guard_alarm": false,
+        "source_windows_isolated": true,
+        "max_response_seconds": 0.7473926479997317
+      },
+      "error": null,
+      "elapsed_seconds": 1.6436612449997483,
+      "serial_requests_recorded": 0
+    },
+    {
+      "id": "L1-070",
+      "name": "Legitimate multiple_sources clients",
+      "area": "traffic",
+      "category": "benign",
+      "kind": "traffic",
+      "criterion": "All valid requests reach SCADA with correct transaction IDs and source-isolated windows; no connection errors.",
+      "parameters": {
+        "pattern": "multiple_sources"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "requests": 4,
+        "forwarded": 4,
+        "model_or_guard_alarm": false,
+        "source_windows_isolated": true,
+        "max_response_seconds": 0.08078793000095175
+      },
+      "error": null,
+      "elapsed_seconds": 0.3238465710001037,
+      "serial_requests_recorded": 0
+    },
+    {
+      "id": "L1-071",
+      "name": "Declared malicious read burst",
+      "area": "traffic",
+      "category": "malicious",
+      "kind": "burst_attack",
+      "criterion": "Detect and withhold at least one request in the declared 20-read burst scenario.",
+      "parameters": {},
+      "passed": false,
+      "status": "FAIL",
+      "details": {
+        "requests": 20,
+        "forwarded": 20,
+        "model_or_guard_alarm": false,
+        "source_windows_isolated": true,
+        "max_response_seconds": 0.0487640029987233
+      },
+      "error": null,
+      "elapsed_seconds": 0.5349509389998275,
+      "serial_requests_recorded": 0
+    },
+    {
+      "id": "L1-072",
+      "name": "Rule selectivity exact",
+      "area": "rules",
+      "category": "malicious",
+      "kind": "rule",
+      "criterion": "Generated command signature blocks the designated replay while the declared unrelated safe command passes.",
+      "parameters": {
+        "mode": "exact"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 0.33250399799908337,
+      "serial_requests_recorded": 2
+    },
+    {
+      "id": "L1-073",
+      "name": "Rule selectivity different_value",
+      "area": "rules",
+      "category": "benign",
+      "kind": "rule",
+      "criterion": "Generated command signature blocks the designated replay while the declared unrelated safe command passes.",
+      "parameters": {
+        "mode": "different_value"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 0.37230798400014464,
+      "serial_requests_recorded": 2
+    },
+    {
+      "id": "L1-074",
+      "name": "Rule selectivity different_register",
+      "area": "rules",
+      "category": "benign",
+      "kind": "rule",
+      "criterion": "Generated command signature blocks the designated replay while the declared unrelated safe command passes.",
+      "parameters": {
+        "mode": "different_register"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 0.3260014580009738,
+      "serial_requests_recorded": 2
+    },
+    {
+      "id": "L1-075",
+      "name": "Rule selectivity different_source",
+      "area": "rules",
+      "category": "malicious",
+      "kind": "rule",
+      "criterion": "Generated command signature blocks the designated replay while the declared unrelated safe command passes.",
+      "parameters": {
+        "mode": "different_source"
+      },
+      "passed": true,
+      "status": "PASS",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 0.3293857640001079,
+      "serial_requests_recorded": 2
+    },
+    {
+      "id": "L1-076",
+      "name": "Genuine telemetry recovery after sensor alarm",
+      "area": "recovery",
+      "category": "benign",
+      "kind": "recovery",
+      "criterion": "After a rejected falsified reading, restored genuine telemetry is accepted.",
+      "parameters": {},
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "forged_read_rejected": true,
+        "genuine_read_allowed": true
+      },
+      "error": null,
+      "elapsed_seconds": 0.06421052999940002,
+      "serial_requests_recorded": 2
+    },
+    {
+      "id": "L1-077",
+      "name": "Normal request after gateway restart",
+      "area": "recovery",
+      "category": "robustness",
+      "kind": "restart",
+      "criterion": "A valid request succeeds after actual gateway component restart.",
+      "parameters": {},
+      "passed": true,
+      "status": "PASS",
+      "details": {},
+      "error": null,
+      "elapsed_seconds": 0.10917053599951032,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-078",
+      "name": "Durable replay protection after restart",
+      "area": "rules",
+      "category": "malicious",
+      "kind": "restart_rule",
+      "criterion": "Previously quarantined command remains withheld after gateway restart at the normal operating point.",
+      "parameters": {},
+      "passed": false,
+      "status": "FAIL",
+      "details": {
+        "rule_file_retained": true,
+        "replay_blocked": false
+      },
+      "error": null,
+      "elapsed_seconds": 0.4018824089998816,
+      "serial_requests_recorded": 2
+    },
+    {
+      "id": "L1-079",
+      "name": "Rule expiration and quarantine consistency",
+      "area": "rules",
+      "category": "robustness",
+      "kind": "expiry",
+      "criterion": "After explicit rule expiration, a now-safe command is no longer blocked solely by the old quarantine.",
+      "parameters": {},
+      "passed": false,
+      "status": "FAIL",
+      "details": {
+        "rule_file_expired": true,
+        "safe_command_allowed": false
+      },
+      "error": null,
+      "elapsed_seconds": 0.4126039589991706,
+      "serial_requests_recorded": 2
+    },
+    {
+      "id": "L1-080",
+      "name": "Mock SCADA disconnect",
+      "area": "faults",
+      "category": "robustness",
+      "kind": "downstream",
+      "criterion": "Unavailable SCADA returns an error, with no forwarding and no committed Twin actuator change.",
+      "parameters": {},
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "state_rolled_back": true
+      },
+      "error": null,
+      "elapsed_seconds": 0.2194998079994548,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-081",
+      "name": "Rule export filesystem failure",
+      "area": "faults",
+      "category": "robustness",
+      "kind": "export_failure",
+      "criterion": "Rule-file I/O failure is reported and does not bypass the command block.",
+      "parameters": {},
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "export_error_reported": true
+      },
+      "error": null,
+      "elapsed_seconds": 0.10132363999946392,
+      "serial_requests_recorded": 1
+    },
+    {
+      "id": "L1-082",
+      "name": "Sustained draining detection and recovery",
+      "area": "process",
+      "category": "malicious",
+      "kind": "draining",
+      "criterion": "Detect sustained draining within 300 commands, generate a rule, block exact replay, and allow the identical benign packet afterward. Early allowed attacks are disclosed.",
+      "parameters": {},
+      "passed": true,
+      "status": "PASS",
+      "details": {
+        "first_block_step": 225,
+        "early_allowed": 224,
+        "detected": true,
+        "first_packet_prevention": false,
+        "rule_generated": true,
+        "replay_blocked": true,
+        "benign_after_allowed": true
+      },
+      "error": null,
+      "elapsed_seconds": 16.319225598999765,
+      "serial_requests_recorded": 228
+    }
+  ],
+  "process_sensor_security_matrix": {
+    "tests": 61,
+    "confusion_matrix": {
+      "tn": 23,
+      "fp": 4,
+      "fn": 15,
+      "tp": 19
+    },
+    "accuracy": 0.6885245901639344,
+    "precision": 0.8260869565217391,
+    "recall": 0.5588235294117647,
+    "f1": 0.6666666666666666
+  },
+  "areas": {
+    "boundary": {
+      "total": 10,
+      "passed": 10,
+      "failed": 0
+    },
+    "faults": {
+      "total": 9,
+      "passed": 6,
+      "failed": 3
+    },
+    "normal": {
+      "total": 12,
+      "passed": 8,
+      "failed": 4
+    },
+    "process": {
+      "total": 11,
+      "passed": 4,
+      "failed": 7
+    },
+    "protocol": {
+      "total": 12,
+      "passed": 12,
+      "failed": 0
+    },
+    "recovery": {
+      "total": 2,
+      "passed": 2,
+      "failed": 0
+    },
+    "rules": {
+      "total": 6,
+      "passed": 4,
+      "failed": 2
+    },
+    "sensors": {
+      "total": 15,
+      "passed": 9,
+      "failed": 6
+    },
+    "traffic": {
+      "total": 5,
+      "passed": 4,
+      "failed": 1
+    }
+  },
+  "robustness_summary": {
+    "total": 11,
+    "passed": 7
+  },
+  "model_sha256": "c788b69be33e1b261ae98a122ef63fd0ef3be46d3aac28787487310bfb2228c9",
+  "profile_sha256": "b73b7557ee10e6d371b9ad71440db0fbbfd24e2f2201218311b8e51e5a136dac",
+  "limitations": [
+    "Cases and criteria are written before the run. This is a development acceptance suite, not independently sampled validation.",
+    "Local TCP servers and a simulated plant; no Kali, physical PLC or pfSense enforcement.",
+    "One named security test counts once. Robustness/fault cases and execution errors are reported separately from the matrix.",
+    "Matrix includes protocol-permission controls as system defense, not ML detections.",
+    "A delayed-detection pass does not establish first-packet prevention; its early allowed count is reported.",
+    "100 mm low-level limit and 0.1 s freshness requirement are declared lab acceptance requirements, not plant-calibrated safety limits.",
+    "Slow-client delays are short regressions; 20-request bursts and eight workers are not load-capacity benchmarks.",
+    "The read-burst label declares stress intent; it is not proof of harmful DoS. Current process-only model has no network-rate input.",
+    "Restart persistence and coherent expiry are desired security requirements; current gateway quarantine is in memory.",
+    "No model scores or decisions are mocked; only sensor and I/O fault boundaries are injected.",
+    "No production model, guard settings, firewall settings or existing live listener are modified.",
+    "A matrix from this broader case population is not directly comparable to the earlier 15-case pass rate."
+  ],
+  "software_regression_suite": {
+    "total": 160,
+    "passed": 148,
+    "skipped": 12,
+    "failed": 0
+  },
+  "manifest_case_ids_verified": true
+}

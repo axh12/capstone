@@ -1,0 +1,64 @@
+{
+  "mode": "trained-model",
+  "model": "validation/twin-calibrated/detector_candidate.pkl",
+  "model_sha256": "35f4cb2cef7c69cb49a7e8faf562f129fd0892a058657b2fdb89a6f16acbc6ea",
+  "samples": 640,
+  "repeats": 2,
+  "steps_per_episode": 80,
+  "confusion_matrix": {
+    "tn": 320,
+    "fp": 0,
+    "fn": 320,
+    "tp": 0
+  },
+  "accuracy": 0.5,
+  "precision": 0.0,
+  "recall": 0.0,
+  "f1": 0.0,
+  "false_positive_rate": 0.0,
+  "forwarding_checks_passed": 640,
+  "limitations": [
+    "Synthetic local scenarios; not held-out dataset accuracy.",
+    "Repeated episodes are correlated, not independent samples.",
+    "Attack labels include lead-in commands before process effects become detectable.",
+    "No physical SCADA or pfSense deployment is exercised."
+  ],
+  "scenarios": {
+    "normal_read": {
+      "samples": 160,
+      "blocked": 0,
+      "forwarded": 160,
+      "first_blocked_step_by_repeat": [
+        null,
+        null
+      ]
+    },
+    "normal_valve": {
+      "samples": 160,
+      "blocked": 0,
+      "forwarded": 160,
+      "first_blocked_step_by_repeat": [
+        null,
+        null
+      ]
+    },
+    "attack_pump": {
+      "samples": 160,
+      "blocked": 0,
+      "forwarded": 160,
+      "first_blocked_step_by_repeat": [
+        null,
+        null
+      ]
+    },
+    "attack_dosing": {
+      "samples": 160,
+      "blocked": 0,
+      "forwarded": 160,
+      "first_blocked_step_by_repeat": [
+        null,
+        null
+      ]
+    }
+  }
+}

@@ -28,7 +28,7 @@ def connect_to_twin(host="localhost", port=5020):
 
 def read_current_state(client):
     """Read current plant state from Modbus registers"""
-    regs = client.read_holding_registers(1, 5)
+    regs = client.read_holding_registers(1, count=5)
     if regs:
         lit101 = regs.registers[0]
         lit301 = regs.registers[1]
@@ -70,7 +70,7 @@ def attack_emergency_drain():
     print("[OBSERVING ATTACK CONSEQUENCES]")
     for i in range(5):
         time.sleep(1)
-        regs = client.read_holding_registers(1, 5)
+        regs = client.read_holding_registers(1, count=5)
         if regs:
             lit401 = regs.registers[2]
             print(f"  Tick {i+1}: LIT401 = {lit401} (draining...)")
@@ -109,7 +109,7 @@ def attack_pump_overload():
     print("[OBSERVING ATTACK CONSEQUENCES]")
     for i in range(6):
         time.sleep(1)
-        regs = client.read_holding_registers(1, 5)
+        regs = client.read_holding_registers(1, count=5)
         if regs:
             lit101 = regs.registers[0]
             print(f"  Tick {i+1}: LIT101 = {lit101} (filling rapidly...)")
@@ -145,7 +145,7 @@ def attack_sensor_spoofing():
     client.write_register(1, 100)
 
     print("[RESULT]")
-    regs = client.read_holding_registers(1, 5)
+    regs = client.read_holding_registers(1, count=5)
     if regs:
         lit101_spoofed = regs.registers[0]
         print(f"  Spoofed sensor: LIT101 = {lit101_spoofed}")
@@ -187,7 +187,7 @@ def attack_combined():
     print("[OBSERVING SYSTEMIC FAILURE]")
     for i in range(4):
         time.sleep(1)
-        regs = client.read_holding_registers(1, 5)
+        regs = client.read_holding_registers(1, count=5)
         if regs:
             lit101 = regs.registers[0]
             lit401 = regs.registers[2]

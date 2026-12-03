@@ -679,6 +679,7 @@ class IntegrationOrchestrator:
 
     def _extract_candidate_signature(
         self, telemetry: TelemetryEvent, packets: Optional[List[PacketEvent]] = None
+
     ) -> Dict:
         """Run SEM from shared Twin telemetry without waiting for AD's result."""
         sensor_list = SENSOR_FEATURES if FEATURES_AVAILABLE else [

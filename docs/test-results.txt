@@ -1,0 +1,839 @@
+test_modbus_rule_does_not_use_source_ip (test_architecture_contracts.ArchitectureContractTests.test_modbus_rule_does_not_use_source_ip) ... ok
+test_normal_discards_candidate (test_architecture_contracts.ArchitectureContractTests.test_normal_discards_candidate) ... ok
+test_stage1_connector_is_read_only (test_architecture_contracts.ArchitectureContractTests.test_stage1_connector_is_read_only) ... ok
+test_state_manager_rejects_invalid_process_state (test_architecture_contracts.ArchitectureContractTests.test_state_manager_rejects_invalid_process_state) ... ok
+test_telemetry_is_json_serializable (test_architecture_contracts.ArchitectureContractTests.test_telemetry_is_json_serializable) ... ok
+test_dataset_conversion_requires_human_labels (test_detector_calibration.CalibrationTests.test_dataset_conversion_requires_human_labels) ... ok
+test_legacy_artifact_requires_explicit_opt_in (test_detector_calibration.CalibrationTests.test_legacy_artifact_requires_explicit_opt_in) ... ok
+test_lower_estimator_decisions_increase_anomaly_score (test_detector_calibration.CalibrationTests.test_lower_estimator_decisions_increase_anomaly_score) ... ok
+test_missing_and_nonfinite_features_rejected (test_detector_calibration.CalibrationTests.test_missing_and_nonfinite_features_rejected) ... ok
+test_model_roundtrip_and_recorded_feature_order (test_detector_calibration.CalibrationTests.test_model_roundtrip_and_recorded_feature_order) ... ok
+test_scalar_and_vectorized_scores_agree (test_detector_calibration.CalibrationTests.test_scalar_and_vectorized_scores_agree) ... ok
+test_scoring_is_independent_of_other_batch_samples (test_detector_calibration.CalibrationTests.test_scoring_is_independent_of_other_batch_samples) ... ok
+test_split_has_no_overlapping_timestamps (test_detector_calibration.CalibrationTests.test_split_has_no_overlapping_timestamps) ... ok
+test_test_labels_do_not_change_calibration_or_threshold (test_detector_calibration.CalibrationTests.test_test_labels_do_not_change_calibration_or_threshold) ... ok
+test_version_mismatch_rejected (test_detector_calibration.CalibrationTests.test_version_mismatch_rejected) ... ok
+test_gateway_refuses_unavailable_swat_sensor_profile (test_mock_lab.MockLabTests.test_gateway_refuses_unavailable_swat_sensor_profile) ... 2026-10-10 12:52:27,097 - INFO - ✓ Digital Twin initialized
+2026-10-10 12:52:27,097 - INFO - ✓ Integration Orchestrator initialized
+ok
+test_mock_refuses_nonloopback_bind (test_mock_lab.MockLabTests.test_mock_refuses_nonloopback_bind) ... ok
+test_normal_forwarded_attack_isolated_and_scada_read_unchanged (test_mock_lab.MockLabTests.test_normal_forwarded_attack_isolated_and_scada_read_unchanged) ... 2026-10-10 12:52:27,097 - INFO - ✓ Digital Twin initialized
+2026-10-10 12:52:27,097 - INFO - ✓ Integration Orchestrator initialized
+2026-10-10 12:52:27,098 - INFO - 📋 Extracted signature (SEM format): {
+  "timestamp": "2026-10-10T12:52:27.098650",
+  "attack_type": "UNKNOWN",
+  "anomaly_score": 0.0,
+  "feature_deviations": {},
+  "affected_sensors": [],
+  "network_indicators": {
+    "bytes_per_sec": 2.4,
+    "packets_per_sec": 0.2,
+    "unique_src_ips": 1,
+    "unique_dst_ips": 1,
+    "bytes_per_packet": 12.0,
+    "total_bytes": 12.0
+  },
+  "src_ips": [
+    "192.0.2.1"
+  ],
+  "dst_ips": [
+    "127.0.0.1"
+  ],
+  "ports": [
+    5020
+  ],
+  "ip_pairs": [
+    "192.0.2.1_127.0.0.1"
+  ],
+  "modbus_commands": [
+    {
+      "function": 6,
+      "function_code": 6,
+      "register": 30,
+      "value": 1,
+      "src_ip": "192.0.2.1",
+      "dst_ip": "127.0.0.1"
+    }
+  ]
+}
+⚠ Scapy not available. Install with: pip install scapy
+✗ Failed to load models: Legacy scoring artifact: retrain with train_models.py
+✓ Loaded anomaly detection models from /tmp/tmpe0inozg5/legacy.pkl
+✓ Loaded anomaly detection models from /tmp/tmpztrijy5h/candidate.pkl
+✗ Failed to load models: Model/runtime sklearn versions differ; retrain in this environment
+{"component": "MOCK_SCADA", "function": 6, "register": 30, "value_or_count": 1}
+{"component": "LAB_GATEWAY", "source": "192.0.2.1", "fixture_decision": "ALLOW", "request": "0001000000060106001e0001", "reply": "0001000000060106001e0001"}
+2026-10-10 12:52:27,100 - INFO - 📋 Extracted signature (SEM format): {
+  "timestamp": "2026-10-10T12:52:27.100518",
+  "attack_type": "UNKNOWN",
+  "anomaly_score": 0.0,
+  "feature_deviations": {},
+  "affected_sensors": [],
+  "network_indicators": {
+    "bytes_per_sec": 2.4,
+    "packets_per_sec": 0.2,
+    "unique_src_ips": 1,
+    "unique_dst_ips": 1,
+    "bytes_per_packet": 12.0,
+    "total_bytes": 12.0
+  },
+  "src_ips": [
+    "192.0.2.1"
+  ],
+  "dst_ips": [
+    "127.0.0.1"
+  ],
+  "ports": [
+    5020
+  ],
+  "ip_pairs": [
+    "192.0.2.1_127.0.0.1"
+  ],
+  "modbus_commands": [
+    {
+      "function": 6,
+      "function_code": 6,
+      "register": 20,
+      "value": 1,
+      "src_ip": "192.0.2.1",
+      "dst_ip": "127.0.0.1"
+    }
+  ]
+}
+2026-10-10 12:52:27,100 - WARNING - 🚨 Handling anomaly: LAB_FIXTURE
+2026-10-10 12:52:27,100 - WARNING - 🚨 TRIGGERING DIGITAL TWIN EMERGENCY RESPONSE
+2026-10-10 12:52:27,100 - WARNING -    Attack Type: UNKNOWN
+2026-10-10 12:52:27,100 - WARNING -    Action: Safe state (stop all pumps)
+2026-10-10 12:52:27,100 - INFO -    ✓ Twin state updated:
+2026-10-10 12:52:27,100 - INFO -      LIT101=499.4
+2026-10-10 12:52:27,100 - INFO -      LIT201=601.1
+2026-10-10 12:52:27,100 - INFO -      LIT301=800.0
+2026-10-10 12:52:27,101 - INFO - ✓ Snort rules written to /tmp/tmpipxv4g8e/custom.rules
+{"component": "LAB_GATEWAY", "source": "192.0.2.1", "fixture_decision": "BLOCK", "request": "000100000006010600140001", "reply": "000100000006010600140001"}
+{"component": "MOCK_SCADA", "function": 3, "register": 20, "value_or_count": 1}
+ok
+test_recorded_features_are_native_and_labels_are_explicit (test_mock_lab.MockLabTests.test_recorded_features_are_native_and_labels_are_explicit) ... 2026-10-10 12:52:27,112 - INFO - ✓ Digital Twin initialized
+2026-10-10 12:52:27,112 - INFO - ✓ Integration Orchestrator initialized
+2026-10-10 12:52:27,112 - INFO - 📋 Extracted signature (SEM format): {
+  "timestamp": "2026-10-10T12:52:27.112758",
+  "attack_type": "UNKNOWN",
+  "anomaly_score": 0.0,
+  "feature_deviations": {},
+  "affected_sensors": [],
+  "network_indicators": {
+    "bytes_per_sec": 2.4,
+    "packets_per_sec": 0.2,
+    "unique_src_ips": 1,
+    "unique_dst_ips": 1,
+    "bytes_per_packet": 12.0,
+    "total_bytes": 12.0
+  },
+  "src_ips": [
+    "192.0.2.1"
+  ],
+  "dst_ips": [
+    "127.0.0.1"
+  ],
+  "ports": [
+    5020
+  ],
+  "ip_pairs": [
+    "192.0.2.1_127.0.0.1"
+  ],
+  "modbus_commands": [
+    {
+      "function": 6,
+      "function_code": 6,
+      "register": 20,
+      "value": 1,
+      "src_ip": "192.0.2.1",
+      "dst_ip": "127.0.0.1"
+    }
+  ]
+}
+2026-10-10 12:52:27,113 - WARNING - 🚨 Handling anomaly: LAB_FIXTURE
+2026-10-10 12:52:27,113 - WARNING - 🚨 TRIGGERING DIGITAL TWIN EMERGENCY RESPONSE
+2026-10-10 12:52:27,113 - WARNING -    Attack Type: UNKNOWN
+2026-10-10 12:52:27,113 - WARNING -    Action: Safe state (stop all pumps)
+2026-10-10 12:52:27,113 - INFO -    ✓ Twin state updated:
+2026-10-10 12:52:27,113 - INFO -      LIT101=500.4
+2026-10-10 12:52:27,113 - INFO -      LIT201=600.0
+2026-10-10 12:52:27,113 - INFO -      LIT301=800.0
+{"component": "LAB_GATEWAY", "source": "192.0.2.1", "fixture_decision": "BLOCK", "request": "000100000006010600140001", "reply": "000100000006010600140001"}
+ok
+test_bad_protocol_header_closes_without_forwarding (test_modbus_gateway.GatewayTests.test_bad_protocol_header_closes_without_forwarding) ... 2026-10-10 12:52:27,114 - INFO - ✓ Digital Twin initialized
+2026-10-10 12:52:27,114 - INFO - ✓ Integration Orchestrator initialized
+ok
+test_blocked_read_returns_twin_sensor (test_modbus_gateway.GatewayTests.test_blocked_read_returns_twin_sensor) ... 2026-10-10 12:52:27,136 - INFO - ✓ Digital Twin initialized
+2026-10-10 12:52:27,136 - INFO - ✓ Integration Orchestrator initialized
+2026-10-10 12:52:27,137 - INFO - 📋 Extracted signature (SEM format): {
+  "timestamp": "2026-10-10T12:52:27.137745",
+  "attack_type": "UNKNOWN",
+  "anomaly_score": 0.0,
+  "feature_deviations": {},
+  "affected_sensors": [],
+  "network_indicators": {
+    "bytes_per_sec": 2.4,
+    "packets_per_sec": 0.2,
+    "unique_src_ips": 1,
+    "unique_dst_ips": 1,
+    "bytes_per_packet": 12.0,
+    "total_bytes": 12.0
+  },
+  "src_ips": [
+    "127.0.0.1"
+  ],
+  "dst_ips": [
+    "127.0.0.1"
+  ],
+  "ports": [
+    5020
+  ],
+  "ip_pairs": [
+    "127.0.0.1_127.0.0.1"
+  ],
+  "modbus_commands": []
+}
+2026-10-10 12:52:27,138 - WARNING - 🚨 Handling anomaly: None
+2026-10-10 12:52:27,138 - WARNING - 🚨 TRIGGERING DIGITAL TWIN EMERGENCY RESPONSE
+2026-10-10 12:52:27,138 - WARNING -    Attack Type: UNKNOWN
+2026-10-10 12:52:27,138 - WARNING -    Action: Safe state (stop all pumps)
+2026-10-10 12:52:27,138 - INFO -    ✓ Twin state updated:
+2026-10-10 12:52:27,138 - INFO -      LIT101=500.0
+2026-10-10 12:52:27,138 - INFO -      LIT201=600.0
+2026-10-10 12:52:27,138 - INFO -      LIT301=800.0
+2026-10-10 12:52:27,138 - INFO - No command signature; no Snort rule generated
+ok
+test_detection_failure_never_reaches_scada (test_modbus_gateway.GatewayTests.test_detection_failure_never_reaches_scada) ... 2026-10-10 12:52:27,157 - INFO - ✓ Digital Twin initialized
+2026-10-10 12:52:27,158 - INFO - ✓ Integration Orchestrator initialized
+2026-10-10 12:52:27,161 - INFO - 📋 Extracted signature (SEM format): {
+  "timestamp": "2026-10-10T12:52:27.161561",
+  "attack_type": "UNKNOWN",
+  "anomaly_score": 0.0,
+  "feature_deviations": {},
+  "affected_sensors": [],
+  "network_indicators": {
+    "bytes_per_sec": 2.4,
+    "packets_per_sec": 0.2,
+    "unique_src_ips": 1,
+    "unique_dst_ips": 1,
+    "bytes_per_packet": 12.0,
+    "total_bytes": 12.0
+  },
+  "src_ips": [
+    "127.0.0.1"
+  ],
+  "dst_ips": [
+    "127.0.0.1"
+  ],
+  "ports": [
+    5020
+  ],
+  "ip_pairs": [
+    "127.0.0.1_127.0.0.1"
+  ],
+  "modbus_commands": [
+    {
+      "function": 6,
+      "function_code": 6,
+      "register": 20,
+      "value": 1,
+      "src_ip": "127.0.0.1",
+      "dst_ip": "127.0.0.1"
+    }
+  ]
+}
+2026-10-10 12:52:27,162 - ERROR - Gateway transaction failed; no classification bypass
+Traceback (most recent call last):
+  File "/home/ubuntu/capstone/modbus_gateway.py", line 111, in process_request_frame
+    result = self.pipeline._process_packet_batch([packet])
+  File "/home/ubuntu/capstone/orchestrator.py", line 302, in _process_packet_batch
+    detection = detection_future.result()
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 443, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 395, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/usr/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/usr/lib/python3.14/unittest/mock.py", line 1176, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/unittest/mock.py", line 1180, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/unittest/mock.py", line 1241, in _execute_mock_call
+    raise effect
+RuntimeError: detector unavailable
+ok
+test_fragmented_frame_and_multiple_requests_on_connection (test_modbus_gateway.GatewayTests.test_fragmented_frame_and_multiple_requests_on_connection) ... 2026-10-10 12:52:27,180 - INFO - ✓ Digital Twin initialized
+2026-10-10 12:52:27,180 - INFO - ✓ Integration Orchestrator initialized
+2026-10-10 12:52:27,181 - INFO - 📋 Extracted signature (SEM format): {
+  "timestamp": "2026-10-10T12:52:27.181891",
+  "attack_type": "UNKNOWN",
+  "anomaly_score": 0.0,
+  "feature_deviations": {},
+  "affected_sensors": [],
+  "network_indicators": {
+    "bytes_per_sec": 2.4,
+    "packets_per_sec": 0.2,
+    "unique_src_ips": 1,
+    "unique_dst_ips": 1,
+    "bytes_per_packet": 12.0,
+    "total_bytes": 12.0
+  },
+  "src_ips": [
+    "127.0.0.1"
+  ],
+  "dst_ips": [
+    "127.0.0.1"
+  ],
+  "ports": [
+    5020
+  ],
+  "ip_pairs": [
+    "127.0.0.1_127.0.0.1"
+  ],
+  "modbus_commands": [
+    {
+      "function": 6,
+      "function_code": 6,
+      "register": 20,
+      "value": 1,
+      "src_ip": "127.0.0.1",
+      "dst_ip": "127.0.0.1"
+    }
+  ]
+}
+2026-10-10 12:52:27,183 - INFO - 📋 Extracted signature (SEM format): {
+  "timestamp": "2026-10-10T12:52:27.183153",
+  "attack_type": "UNKNOWN",
+  "anomaly_score": 0.0,
+  "feature_deviations": {},
+  "affected_sensors": [],
+  "network_indicators": {
+    "bytes_per_sec": 2.4,
+    "packets_per_sec": 0.2,
+    "unique_src_ips": 1,
+    "unique_dst_ips": 1,
+    "bytes_per_packet": 12.0,
+    "total_bytes": 12.0
+  },
+  "src_ips": [
+    "127.0.0.1"
+  ],
+  "dst_ips": [
+    "127.0.0.1"
+  ],
+  "ports": [
+    5020
+  ],
+  "ip_pairs": [
+    "127.0.0.1_127.0.0.1"
+  ],
+  "modbus_commands": [
+    {
+      "function": 6,
+      "function_code": 6,
+      "register": 20,
+      "value": 0,
+      "src_ip": "127.0.0.1",
+      "dst_ip": "127.0.0.1"
+    }
+  ]
+}
+ok
+test_invalid_actuator_value_never_reaches_scada (test_modbus_gateway.GatewayTests.test_invalid_actuator_value_never_reaches_scada) ... 2026-10-10 12:52:27,194 - INFO - ✓ Digital Twin initialized
+2026-10-10 12:52:27,194 - INFO - ✓ Integration Orchestrator initialized
+2026-10-10 12:52:27,195 - INFO - 📋 Extracted signature (SEM format): {
+  "timestamp": "2026-10-10T12:52:27.195895",
+  "attack_type": "UNKNOWN",
+  "anomaly_score": 0.0,
+  "feature_deviations": {},
+  "affected_sensors": [],
+  "network_indicators": {
+    "bytes_per_sec": 2.4,
+    "packets_per_sec": 0.2,
+    "unique_src_ips": 1,
+    "unique_dst_ips": 1,
+    "bytes_per_packet": 12.0,
+    "total_bytes": 12.0
+  },
+  "src_ips": [
+    "127.0.0.1"
+  ],
+  "dst_ips": [
+    "127.0.0.1"
+  ],
+  "ports": [
+    5020
+  ],
+  "ip_pairs": [
+    "127.0.0.1_127.0.0.1"
+  ],
+  "modbus_commands": [
+    {
+      "function": 6,
+      "function_code": 6,
+      "register": 20,
+      "value": 2,
+      "src_ip": "127.0.0.1",
+      "dst_ip": "127.0.0.1"
+    }
+  ]
+}
+ok
+test_normal_write_reaches_scada_and_updates_twin (test_modbus_gateway.GatewayTests.test_normal_write_reaches_scada_and_updates_twin) ... 2026-10-10 12:52:27,215 - INFO - ✓ Digital Twin initialized
+2026-10-10 12:52:27,215 - INFO - ✓ Integration Orchestrator initialized
+2026-10-10 12:52:27,217 - INFO - 📋 Extracted signature (SEM format): {
+  "timestamp": "2026-10-10T12:52:27.217452",
+  "attack_type": "UNKNOWN",
+  "anomaly_score": 0.0,
+  "feature_deviations": {},
+  "affected_sensors": [],
+  "network_indicators": {
+    "bytes_per_sec": 2.4,
+    "packets_per_sec": 0.2,
+    "unique_src_ips": 1,
+    "unique_dst_ips": 1,
+    "bytes_per_packet": 12.0,
+    "total_bytes": 12.0
+  },
+  "src_ips": [
+    "127.0.0.1"
+  ],
+  "dst_ips": [
+    "127.0.0.1"
+  ],
+  "ports": [
+    5020
+  ],
+  "ip_pairs": [
+    "127.0.0.1_127.0.0.1"
+  ],
+  "modbus_commands": [
+    {
+      "function": 6,
+      "function_code": 6,
+      "register": 20,
+      "value": 1,
+      "src_ip": "127.0.0.1",
+      "dst_ip": "127.0.0.1"
+    }
+  ]
+}
+ok
+test_sem_failure_never_reaches_scada (test_modbus_gateway.GatewayTests.test_sem_failure_never_reaches_scada) ... 2026-10-10 12:52:27,229 - INFO - ✓ Digital Twin initialized
+2026-10-10 12:52:27,229 - INFO - ✓ Integration Orchestrator initialized
+2026-10-10 12:52:27,234 - ERROR - Gateway transaction failed; no classification bypass
+Traceback (most recent call last):
+  File "/home/ubuntu/capstone/modbus_gateway.py", line 111, in process_request_frame
+    result = self.pipeline._process_packet_batch([packet])
+  File "/home/ubuntu/capstone/orchestrator.py", line 303, in _process_packet_batch
+    signature = signature_future.result()
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 450, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 395, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/usr/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/usr/lib/python3.14/unittest/mock.py", line 1176, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/unittest/mock.py", line 1180, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/unittest/mock.py", line 1241, in _execute_mock_call
+    raise effect
+RuntimeError: SEM unavailable
+ok
+test_triggering_and_repeated_anomalous_commands_never_reach_scada (test_modbus_gateway.GatewayTests.test_triggering_and_repeated_anomalous_commands_never_reach_scada) ... 2026-10-10 12:52:27,250 - INFO - ✓ Digital Twin initialized
+2026-10-10 12:52:27,250 - INFO - ✓ Integration Orchestrator initialized
+2026-10-10 12:52:27,254 - INFO - 📋 Extracted signature (SEM format): {
+  "timestamp": "2026-10-10T12:52:27.254673",
+  "attack_type": "UNKNOWN",
+  "anomaly_score": 0.0,
+  "feature_deviations": {},
+  "affected_sensors": [],
+  "network_indicators": {
+    "bytes_per_sec": 2.4,
+    "packets_per_sec": 0.2,
+    "unique_src_ips": 1,
+    "unique_dst_ips": 1,
+    "bytes_per_packet": 12.0,
+    "total_bytes": 12.0
+  },
+  "src_ips": [
+    "127.0.0.1"
+  ],
+  "dst_ips": [
+    "127.0.0.1"
+  ],
+  "ports": [
+    5020
+  ],
+  "ip_pairs": [
+    "127.0.0.1_127.0.0.1"
+  ],
+  "modbus_commands": [
+    {
+      "function": 6,
+      "function_code": 6,
+      "register": 20,
+      "value": 1,
+      "src_ip": "127.0.0.1",
+      "dst_ip": "127.0.0.1"
+    }
+  ]
+}
+2026-10-10 12:52:27,254 - WARNING - 🚨 Handling anomaly: None
+2026-10-10 12:52:27,254 - WARNING - 🚨 TRIGGERING DIGITAL TWIN EMERGENCY RESPONSE
+2026-10-10 12:52:27,255 - WARNING -    Attack Type: UNKNOWN
+2026-10-10 12:52:27,255 - WARNING -    Action: Safe state (stop all pumps)
+2026-10-10 12:52:27,255 - INFO -    ✓ Twin state updated:
+2026-10-10 12:52:27,255 - INFO -      LIT101=500.4
+2026-10-10 12:52:27,255 - INFO -      LIT201=600.0
+2026-10-10 12:52:27,255 - INFO -      LIT301=800.0
+2026-10-10 12:52:27,256 - INFO - ✓ Snort rules written to /tmp/tmplcc0bcld/custom.rules
+2026-10-10 12:52:27,257 - INFO - 📋 Extracted signature (SEM format): {
+  "timestamp": "2026-10-10T12:52:27.257178",
+  "attack_type": "UNKNOWN",
+  "anomaly_score": 0.0,
+  "feature_deviations": {},
+  "affected_sensors": [],
+  "network_indicators": {
+    "bytes_per_sec": 2.4,
+    "packets_per_sec": 0.2,
+    "unique_src_ips": 1,
+    "unique_dst_ips": 1,
+    "bytes_per_packet": 12.0,
+    "total_bytes": 12.0
+  },
+  "src_ips": [
+    "127.0.0.1"
+  ],
+  "dst_ips": [
+    "127.0.0.1"
+  ],
+  "ports": [
+    5020
+  ],
+  "ip_pairs": [
+    "127.0.0.1_127.0.0.1"
+  ],
+  "modbus_commands": [
+    {
+      "function": 6,
+      "function_code": 6,
+      "register": 20,
+      "value": 1,
+      "src_ip": "127.0.0.1",
+      "dst_ip": "127.0.0.1"
+    }
+  ]
+}
+2026-10-10 12:52:27,257 - WARNING - 🚨 Handling anomaly: None
+2026-10-10 12:52:27,257 - WARNING - 🚨 TRIGGERING DIGITAL TWIN EMERGENCY RESPONSE
+2026-10-10 12:52:27,257 - WARNING -    Attack Type: UNKNOWN
+2026-10-10 12:52:27,257 - WARNING -    Action: Safe state (stop all pumps)
+2026-10-10 12:52:27,257 - INFO -    ✓ Twin state updated:
+2026-10-10 12:52:27,257 - INFO -      LIT101=500.7
+2026-10-10 12:52:27,257 - INFO -      LIT201=600.0
+2026-10-10 12:52:27,257 - INFO -      LIT301=800.0
+2026-10-10 12:52:27,258 - INFO - ✓ Snort rules written to /tmp/tmplcc0bcld/custom.rules
+ok
+test_truncated_frame_closes_without_forwarding (test_modbus_gateway.GatewayTests.test_truncated_frame_closes_without_forwarding) ... 2026-10-10 12:52:27,271 - INFO - ✓ Digital Twin initialized
+2026-10-10 12:52:27,272 - INFO - ✓ Integration Orchestrator initialized
+ok
+test_unavailable_scada_returns_failure_without_retry (test_modbus_gateway.GatewayTests.test_unavailable_scada_returns_failure_without_retry) ... 2026-10-10 12:52:27,293 - INFO - ✓ Digital Twin initialized
+2026-10-10 12:52:27,293 - INFO - ✓ Integration Orchestrator initialized
+2026-10-10 12:52:27,305 - INFO - 📋 Extracted signature (SEM format): {
+  "timestamp": "2026-10-10T12:52:27.305034",
+  "attack_type": "UNKNOWN",
+  "anomaly_score": 0.0,
+  "feature_deviations": {},
+  "affected_sensors": [],
+  "network_indicators": {
+    "bytes_per_sec": 2.4,
+    "packets_per_sec": 0.2,
+    "unique_src_ips": 1,
+    "unique_dst_ips": 1,
+    "bytes_per_packet": 12.0,
+    "total_bytes": 12.0
+  },
+  "src_ips": [
+    "127.0.0.1"
+  ],
+  "dst_ips": [
+    "127.0.0.1"
+  ],
+  "ports": [
+    5020
+  ],
+  "ip_pairs": [
+    "127.0.0.1_127.0.0.1"
+  ],
+  "modbus_commands": [
+    {
+      "function": 6,
+      "function_code": 6,
+      "register": 20,
+      "value": 1,
+      "src_ip": "127.0.0.1",
+      "dst_ip": "127.0.0.1"
+    }
+  ]
+}
+2026-10-10 12:52:27,305 - ERROR - Gateway transaction failed; no classification bypass
+Traceback (most recent call last):
+  File "/home/ubuntu/capstone/modbus_gateway.py", line 114, in process_request_frame
+    with socket.create_connection(self.upstream, timeout=self.timeout) as upstream:
+         ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socket.py", line 870, in create_connection
+    raise exceptions[0]
+  File "/usr/lib/python3.14/socket.py", line 855, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+ok
+test_unknown_register_never_reaches_scada (test_modbus_gateway.GatewayTests.test_unknown_register_never_reaches_scada) ... 2026-10-10 12:52:27,315 - INFO - ✓ Digital Twin initialized
+2026-10-10 12:52:27,315 - INFO - ✓ Integration Orchestrator initialized
+2026-10-10 12:52:27,316 - INFO - 📋 Extracted signature (SEM format): {
+  "timestamp": "2026-10-10T12:52:27.316125",
+  "attack_type": "UNKNOWN",
+  "anomaly_score": 0.0,
+  "feature_deviations": {},
+  "affected_sensors": [],
+  "network_indicators": {
+    "bytes_per_sec": 2.4,
+    "packets_per_sec": 0.2,
+    "unique_src_ips": 1,
+    "unique_dst_ips": 1,
+    "bytes_per_packet": 12.0,
+    "total_bytes": 12.0
+  },
+  "src_ips": [
+    "127.0.0.1"
+  ],
+  "dst_ips": [
+    "127.0.0.1"
+  ],
+  "ports": [
+    5020
+  ],
+  "ip_pairs": [
+    "127.0.0.1_127.0.0.1"
+  ],
+  "modbus_commands": [
+    {
+      "function": 6,
+      "function_code": 6,
+      "register": 99,
+      "value": 1,
+      "src_ip": "127.0.0.1",
+      "dst_ip": "127.0.0.1"
+    }
+  ]
+}
+ok
+test_unrelated_normal_command_passes_after_anomaly (test_modbus_gateway.GatewayTests.test_unrelated_normal_command_passes_after_anomaly) ... 2026-10-10 12:52:27,336 - INFO - ✓ Digital Twin initialized
+2026-10-10 12:52:27,336 - INFO - ✓ Integration Orchestrator initialized
+2026-10-10 12:52:27,338 - INFO - 📋 Extracted signature (SEM format): {
+  "timestamp": "2026-10-10T12:52:27.338168",
+  "attack_type": "UNKNOWN",
+  "anomaly_score": 0.0,
+  "feature_deviations": {},
+  "affected_sensors": [],
+  "network_indicators": {
+    "bytes_per_sec": 2.4,
+    "packets_per_sec": 0.2,
+    "unique_src_ips": 1,
+    "unique_dst_ips": 1,
+    "bytes_per_packet": 12.0,
+    "total_bytes": 12.0
+  },
+  "src_ips": [
+    "127.0.0.1"
+  ],
+  "dst_ips": [
+    "127.0.0.1"
+  ],
+  "ports": [
+    5020
+  ],
+  "ip_pairs": [
+    "127.0.0.1_127.0.0.1"
+  ],
+  "modbus_commands": [
+    {
+      "function": 6,
+      "function_code": 6,
+      "register": 20,
+      "value": 1,
+      "src_ip": "127.0.0.1",
+      "dst_ip": "127.0.0.1"
+    }
+  ]
+}
+2026-10-10 12:52:27,338 - WARNING - 🚨 Handling anomaly: None
+2026-10-10 12:52:27,338 - WARNING - 🚨 TRIGGERING DIGITAL TWIN EMERGENCY RESPONSE
+2026-10-10 12:52:27,338 - WARNING -    Attack Type: UNKNOWN
+2026-10-10 12:52:27,338 - WARNING -    Action: Safe state (stop all pumps)
+2026-10-10 12:52:27,338 - INFO -    ✓ Twin state updated:
+2026-10-10 12:52:27,338 - INFO -      LIT101=500.4
+2026-10-10 12:52:27,338 - INFO -      LIT201=600.0
+2026-10-10 12:52:27,338 - INFO -      LIT301=800.0
+2026-10-10 12:52:27,339 - INFO - ✓ Snort rules written to /tmp/tmp_8mscz9_/custom.rules
+2026-10-10 12:52:27,340 - INFO - 📋 Extracted signature (SEM format): {
+  "timestamp": "2026-10-10T12:52:27.340599",
+  "attack_type": "UNKNOWN",
+  "anomaly_score": 0.0,
+  "feature_deviations": {},
+  "affected_sensors": [],
+  "network_indicators": {
+    "bytes_per_sec": 2.4,
+    "packets_per_sec": 0.2,
+    "unique_src_ips": 1,
+    "unique_dst_ips": 1,
+    "bytes_per_packet": 12.0,
+    "total_bytes": 12.0
+  },
+  "src_ips": [
+    "127.0.0.1"
+  ],
+  "dst_ips": [
+    "127.0.0.1"
+  ],
+  "ports": [
+    5020
+  ],
+  "ip_pairs": [
+    "127.0.0.1_127.0.0.1"
+  ],
+  "modbus_commands": [
+    {
+      "function": 6,
+      "function_code": 6,
+      "register": 30,
+      "value": 1,
+      "src_ip": "127.0.0.1",
+      "dst_ip": "127.0.0.1"
+    }
+  ]
+}
+ok
+test_applies_and_preserves_unrelated_custom_rule (test_pfsense_helper.PfsenseHelperTests.test_applies_and_preserves_unrelated_custom_rule) ... ok
+test_existing_managed_section_replaced_without_duplicates (test_pfsense_helper.PfsenseHelperTests.test_existing_managed_section_replaced_without_duplicates) ... ok
+test_inline_accepts_drop_rule (test_pfsense_helper.PfsenseHelperTests.test_inline_accepts_drop_rule) ... ok
+test_inspection_does_not_write_config_or_rules (test_pfsense_helper.PfsenseHelperTests.test_inspection_does_not_write_config_or_rules) ... ok
+test_mode_mismatch_refused (test_pfsense_helper.PfsenseHelperTests.test_mode_mismatch_refused) ... ok
+test_reload_failure_restores_saved_and_generated_rules (test_pfsense_helper.PfsenseHelperTests.test_reload_failure_restores_saved_and_generated_rules) ... ok
+test_unknown_sid_collision_refused (test_pfsense_helper.PfsenseHelperTests.test_unknown_sid_collision_refused) ... ok
+test_validation_failure_restores_old_generated_rules (test_pfsense_helper.PfsenseHelperTests.test_validation_failure_restores_old_generated_rules) ... ok
+test_dosing_changes_chemistry_in_expected_direction (test_physics_engine.PhysicsEngineTests.test_dosing_changes_chemistry_in_expected_direction) ... ok
+test_intake_pump_increases_level_and_flow (test_physics_engine.PhysicsEngineTests.test_intake_pump_increases_level_and_flow) ... ok
+test_long_run_respects_physical_bounds (test_physics_engine.PhysicsEngineTests.test_long_run_respects_physical_bounds) ... ok
+test_same_seed_and_commands_produce_same_trajectory (test_physics_engine.PhysicsEngineTests.test_same_seed_and_commands_produce_same_trajectory) ... ok
+test_missing_artifact_rejected (test_runtime_contracts.DetectorTests.test_missing_artifact_rejected) ... ok
+test_threshold_boundary_with_controlled_models (test_runtime_contracts.DetectorTests.test_threshold_boundary_with_controlled_models) ... ok
+test_unloaded_model_rejected (test_runtime_contracts.DetectorTests.test_unloaded_model_rejected) ... ok
+test_empty_window (test_runtime_contracts.FeatureTests.test_empty_window) ... ok
+test_known_packet_statistics (test_runtime_contracts.FeatureTests.test_known_packet_statistics) ... ok
+test_model_feature_schema_and_order (test_runtime_contracts.FeatureTests.test_model_feature_schema_and_order) ... ok
+test_reset_removes_previous_packets (test_runtime_contracts.FeatureTests.test_reset_removes_previous_packets) ... ok
+test_anomalous_batch_calls_enforcement_with_signature (test_runtime_contracts.PipelineTests.test_anomalous_batch_calls_enforcement_with_signature) ... 2026-10-10 12:52:27,530 - INFO - ✓ Integration Orchestrator initialized
+ok
+test_detection_failure_does_not_enforce (test_runtime_contracts.PipelineTests.test_detection_failure_does_not_enforce) ... 2026-10-10 12:52:27,532 - INFO - ✓ Integration Orchestrator initialized
+ok
+test_empty_command_list_is_valid_normal_traffic (test_runtime_contracts.PipelineTests.test_empty_command_list_is_valid_normal_traffic) ... 2026-10-10 12:52:27,533 - INFO - ✓ Integration Orchestrator initialized
+ok
+test_normal_batch_never_calls_enforcement (test_runtime_contracts.PipelineTests.test_normal_batch_never_calls_enforcement) ... 2026-10-10 12:52:27,534 - INFO - ✓ Integration Orchestrator initialized
+ok
+test_stage1_sync_rejects_invalid_read (test_runtime_contracts.PipelineTests.test_stage1_sync_rejects_invalid_read) ... 2026-10-10 12:52:27,534 - INFO - ✓ Integration Orchestrator initialized
+ok
+test_stage1_sync_valid_read (test_runtime_contracts.PipelineTests.test_stage1_sync_valid_read) ... 2026-10-10 12:52:27,535 - INFO - ✓ Integration Orchestrator initialized
+ok
+test_activation_does_not_publish_unapproved_candidate (test_runtime_contracts.RuleTests.test_activation_does_not_publish_unapproved_candidate) ... ok
+test_discard_candidate_removes_pending_rule (test_runtime_contracts.RuleTests.test_discard_candidate_removes_pending_rule) ... ok
+test_discard_duplicate_preserves_previously_active_rule (test_runtime_contracts.RuleTests.test_discard_duplicate_preserves_previously_active_rule) ... ok
+test_duplicate_rule_persisted_once (test_runtime_contracts.RuleTests.test_duplicate_rule_persisted_once) ... ok
+test_expired_rules_removed (test_runtime_contracts.RuleTests.test_expired_rules_removed) ... ok
+test_sensor_only_and_invalid_commands_produce_no_rule (test_runtime_contracts.RuleTests.test_sensor_only_and_invalid_commands_produce_no_rule) ... ok
+test_connection_failure_closes_client (test_runtime_contracts.Stage1ConnectorTests.test_connection_failure_closes_client) ... ok
+test_reads_register_and_closes_without_writes (test_runtime_contracts.Stage1ConnectorTests.test_reads_register_and_closes_without_writes) ... ok
+test_register_error_closes_client (test_runtime_contracts.Stage1ConnectorTests.test_register_error_closes_client) ... ok
+test_fractional_actuator_rejected (test_runtime_contracts.StateTests.test_fractional_actuator_rejected) ... ok
+test_invalid_actuator_type_returns_rejection (test_runtime_contracts.StateTests.test_invalid_actuator_type_returns_rejection) ... ok
+test_nonfinite_sensor_values_rejected (test_runtime_contracts.StateTests.test_nonfinite_sensor_values_rejected) ... ok
+test_rejection_preserves_state_and_version (test_runtime_contracts.StateTests.test_rejection_preserves_state_and_version) ... ok
+test_snapshot_is_independent (test_runtime_contracts.StateTests.test_snapshot_is_independent) ... ok
+test_valid_transition_records_version_previous_and_delta (test_runtime_contracts.StateTests.test_valid_transition_records_version_previous_and_delta) ... ok
+test_deltas_and_json_round_trip (test_runtime_contracts.TelemetryTests.test_deltas_and_json_round_trip) ... ok
+test_configuration_does_not_enable_deployment_on_mismatched_mode (test_ssh_deployment.DeploymentTests.test_configuration_does_not_enable_deployment_on_mismatched_mode) ... ok
+test_failed_deployment_keeps_gateway_block_decision_and_records_failure (test_ssh_deployment.DeploymentTests.test_failed_deployment_keeps_gateway_block_decision_and_records_failure) ... 2026-10-10 12:52:27,539 - INFO - ✓ Digital Twin initialized
+2026-10-10 12:52:27,539 - INFO - ✓ Integration Orchestrator initialized
+2026-10-10 12:52:27,540 - INFO - 📋 Extracted signature (SEM format): {
+  "timestamp": "2026-10-10T12:52:27.540613",
+  "attack_type": "UNKNOWN",
+  "anomaly_score": 0.0,
+  "feature_deviations": {},
+  "affected_sensors": [],
+  "network_indicators": {
+    "bytes_per_sec": 2.4,
+    "packets_per_sec": 0.2,
+    "unique_src_ips": 1,
+    "unique_dst_ips": 1,
+    "bytes_per_packet": 12.0,
+    "total_bytes": 12.0
+  },
+  "src_ips": [
+    "192.0.2.1"
+  ],
+  "dst_ips": [
+    "127.0.0.1"
+  ],
+  "ports": [
+    5020
+  ],
+  "ip_pairs": [
+    "192.0.2.1_127.0.0.1"
+  ],
+  "modbus_commands": [
+    {
+      "function": 6,
+      "function_code": 6,
+      "register": 20,
+      "value": 1,
+      "src_ip": "192.0.2.1",
+      "dst_ip": "127.0.0.1"
+    }
+  ]
+}
+2026-10-10 12:52:27,540 - WARNING - 🚨 Handling anomaly: LAB_FIXTURE
+2026-10-10 12:52:27,540 - WARNING - 🚨 TRIGGERING DIGITAL TWIN EMERGENCY RESPONSE
+2026-10-10 12:52:27,540 - WARNING -    Attack Type: UNKNOWN
+2026-10-10 12:52:27,540 - WARNING -    Action: Safe state (stop all pumps)
+2026-10-10 12:52:27,540 - INFO -    ✓ Twin state updated:
+2026-10-10 12:52:27,540 - INFO -      LIT101=500.4
+2026-10-10 12:52:27,540 - INFO -      LIT201=600.0
+2026-10-10 12:52:27,540 - INFO -      LIT301=800.0
+2026-10-10 12:52:27,541 - ERROR - Snort rule export failed: remote reload failed
+✗ Failed to load models: [Errno 2] No such file or directory: '/tmp/tmpxznem2tb/missing.pkl'
+{"component": "LAB_GATEWAY", "source": "192.0.2.1", "fixture_decision": "BLOCK", "request": "000100000006010600140001", "reply": "000100000006010600140001"}
+ok
+test_generated_rules_sent_as_json_without_shell_interpolation (test_ssh_deployment.DeploymentTests.test_generated_rules_sent_as_json_without_shell_interpolation) ... ok
+test_helper_cleanup_after_remote_failure (test_ssh_deployment.DeploymentTests.test_helper_cleanup_after_remote_failure) ... ok
+test_ip_only_rule_refused_before_contacting_pfsense (test_ssh_deployment.DeploymentTests.test_ip_only_rule_refused_before_contacting_pfsense) ... ok
+test_manager_reports_deployment_and_propagates_failure (test_ssh_deployment.DeploymentTests.test_manager_reports_deployment_and_propagates_failure) ... ok
+test_strict_host_keys_and_noninteractive_ssh (test_ssh_deployment.DeploymentTests.test_strict_host_keys_and_noninteractive_ssh) ... ok
+test_wrong_mode_refused (test_ssh_deployment.DeploymentTests.test_wrong_mode_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 80 tests in 1.002s
+
+OK

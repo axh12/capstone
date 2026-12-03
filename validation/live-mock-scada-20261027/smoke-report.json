@@ -1,0 +1,8 @@
+{
+  "normal_before": "8604",
+  "dosing_allowed": 27,
+  "dosing_blocked": 13,
+  "first_blocked_write": 28,
+  "normal_after": "8604",
+  "mock_dosing_register": 0
+}

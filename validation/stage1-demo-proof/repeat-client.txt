@@ -1,0 +1,4 @@
+STAGE 1 DEMO | destination=127.0.0.1:45373 | LIT101 / FIT101 / MV101 / P101 / P102
+WRITE REJECTED | tx=4000 | register=20 value=1 | Modbus exception 04
+Confirm BLOCKED on Ubuntu: same tx, decision=BLOCK, forwarded=NO.
+REPEAT REJECTED; confirm quarantined-command decision on Ubuntu.

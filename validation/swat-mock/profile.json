@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "domain": "swat-normal-calibrated-mock",
+  "training_rows": 4917,
+  "train_end": "2019-12-06T12:17:01+00:00",
+  "normal_reference": {
+    "LIT101": 739.4042,
+    "FIT101": 0.0,
+    "FIT201": 2.31852126,
+    "LIT301": 928.80835,
+    "FIT301": 1.83941317,
+    "AIT202_pH": 7.98981047
+  },
+  "physics": {
+    "swat_calibrated": true,
+    "stage1_inlet_flow_m3h": 4.369215,
+    "stage1_pump_flow_m3h": 2.325185,
+    "stage2_transfer_flow_m3h": 2.325185,
+    "stage3_pump_flow_m3h": 1.84517813,
+    "normal_ph_reference": 7.98981047
+  },
+  "limitations": [
+    "No test or calibration rows fit these parameters.",
+    "Flows are normal running medians; transients and controller logic are simplified.",
+    "Tank areas, one-second command ticks and chemical dosing dynamics remain lab assumptions.",
+    "Normal pH is held at its training reference when dosing is off; this is a nominal controller.",
+    "SWaT actuator status 2 maps to binary 1; status 1 maps to binary 0.",
+    "No packet replay or physical-plant equivalence is claimed."
+  ],
+  "dataset_sha256": "c8f7c1b53ccdb9df894a2b79ded7071b9eabf9425e018b426d41e659b1728102"
+}

@@ -1,0 +1,4 @@
+STAGE 1 DEMO | destination=127.0.0.1:42841 | LIT101 / FIT101 / MV101 / P101 / P102
+
+BENIGN: turn OFF Stage-1 transfer pump P101 (register 20 = 0).
+ALLOWED | tx=1000 | write acknowledged; confirm forwarded=YES on Ubuntu.

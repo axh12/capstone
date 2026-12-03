@@ -1,0 +1,97 @@
+{
+  "mode": "trained-model",
+  "model": "validation/swat-stage1/model/detector_candidate.pkl",
+  "model_sha256": "c788b69be33e1b261ae98a122ef63fd0ef3be46d3aac28787487310bfb2228c9",
+  "samples": 960,
+  "repeats": 2,
+  "steps_per_episode": 80,
+  "swat_profile": "validation/swat-stage1/profile.json",
+  "confusion_matrix": {
+    "tn": 480,
+    "fp": 160,
+    "fn": 320,
+    "tp": 0
+  },
+  "accuracy": 0.5,
+  "precision": 0.0,
+  "recall": 0.0,
+  "f1": 0.0,
+  "false_positive_rate": 0.25,
+  "forwarding_checks_passed": 960,
+  "limitations": [
+    "Synthetic local scenarios; not held-out dataset accuracy.",
+    "Repeated episodes are correlated, not independent samples.",
+    "Attack labels include lead-in commands before process effects become detectable.",
+    "No physical SCADA or pfSense deployment is exercised.",
+    "Stage-1 stress labels describe sustained forcing beyond the historical normal operating envelope, not confirmed real-plant attacks.",
+    "Forced-fill and forced-drain episodes start at the training-normal 99th and 1st level percentiles respectively.",
+    "This Stage-1 benchmark differs from the earlier multi-stage dosing benchmark; accuracies are not directly comparable."
+  ],
+  "scenarios": {
+    "normal_read": {
+      "samples": 160,
+      "blocked": 0,
+      "forwarded": 160,
+      "first_blocked_step_by_repeat": [
+        null,
+        null
+      ]
+    },
+    "normal_fill": {
+      "samples": 160,
+      "blocked": 160,
+      "forwarded": 0,
+      "first_blocked_step_by_repeat": [
+        1,
+        1
+      ]
+    },
+    "normal_transfer": {
+      "samples": 160,
+      "blocked": 0,
+      "forwarded": 160,
+      "first_blocked_step_by_repeat": [
+        null,
+        null
+      ]
+    },
+    "normal_standby": {
+      "samples": 160,
+      "blocked": 0,
+      "forwarded": 160,
+      "first_blocked_step_by_repeat": [
+        null,
+        null
+      ]
+    },
+    "attack_forced_fill": {
+      "samples": 160,
+      "blocked": 0,
+      "forwarded": 160,
+      "first_blocked_step_by_repeat": [
+        null,
+        null
+      ]
+    },
+    "attack_forced_drain": {
+      "samples": 160,
+      "blocked": 0,
+      "forwarded": 160,
+      "first_blocked_step_by_repeat": [
+        null,
+        null
+      ]
+    }
+  },
+  "scope": [
+    "LIT101",
+    "FIT101",
+    "MV101",
+    "P101",
+    "P102"
+  ],
+  "model_features": [
+    "LIT101",
+    "FIT101"
+  ]
+}

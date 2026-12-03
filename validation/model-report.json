@@ -1,0 +1,66 @@
+{
+  "runtime_sklearn": "1.9.1",
+  "first_attack": "2019-12-06 10:30:00",
+  "split": {
+    "train": 1196,
+    "calibration": 299,
+    "test": 11701,
+    "test_normal": 5521,
+    "test_attack": 6180
+  },
+  "candidate_default_threshold": {
+    "threshold": 0.15,
+    "samples": 11701,
+    "confusion_matrix": {
+      "tn": 0,
+      "fp": 5521,
+      "fn": 0,
+      "tp": 6180
+    },
+    "precision": 0.5281599863259551,
+    "recall": 1.0,
+    "f1": 0.6912365080252783,
+    "false_positive_rate": 1.0
+  },
+  "candidate_calibrated_threshold": {
+    "threshold": 0.6195487230553478,
+    "samples": 11701,
+    "confusion_matrix": {
+      "tn": 5521,
+      "fp": 0,
+      "fn": 6082,
+      "tp": 98
+    },
+    "precision": 1.0,
+    "recall": 0.015857605177993526,
+    "f1": 0.03122013380057343,
+    "false_positive_rate": 0.0
+  },
+  "existing_model_descriptive_only": {
+    "threshold": 0.15,
+    "samples": 11701,
+    "confusion_matrix": {
+      "tn": 0,
+      "fp": 5521,
+      "fn": 0,
+      "tp": 6180
+    },
+    "precision": 0.5281599863259551,
+    "recall": 1.0,
+    "f1": 0.6912365080252783,
+    "false_positive_rate": 1.0
+  },
+  "existing_model_warnings": [
+    "Trying to unpickle estimator ExtraTreeRegressor from version 1.3.2 when using version 1.9.1. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:\nhttps://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations",
+    "Trying to unpickle estimator IsolationForest from version 1.3.2 when using version 1.9.1. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:\nhttps://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations",
+    "Trying to unpickle estimator LocalOutlierFactor from version 1.3.2 when using version 1.9.1. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:\nhttps://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations",
+    "Trying to unpickle estimator StandardScaler from version 1.3.2 when using version 1.9.1. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:\nhttps://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations"
+  ],
+  "limitations": [
+    "Candidate is held out by time; adjacent observations can remain correlated.",
+    "Existing model trained on normal observations from this dataset; its results are not an independent held-out estimate.",
+    "Threshold uses the 99th percentile of calibration-normal scores, not test labels.",
+    "No deployment acceptance thresholds or live gateway distribution accuracy established.",
+    "Runtime score formulas retained; score direction and feature mapping need further review."
+  ]
+}

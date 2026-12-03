@@ -1,0 +1,44 @@
+{
+  "normal_after_anomaly_allowed": true,
+  "pfsense": {
+    "ok": true,
+    "interface": "wan",
+    "device": "em0",
+    "uuid": "23719",
+    "mode": "inline",
+    "blocking": true,
+    "running": true,
+    "config_path": "/usr/local/etc/snort/snort_23719_em0/snort.conf"
+  },
+  "normal_forwarded": true,
+  "novelty_blocked": true,
+  "blocked_write_not_forwarded": true,
+  "deployment": {
+    "rules": [
+      "drop tcp any any -> any 5020 (msg:\"Capstone Modbus write register 23 value 1\"; flow:to_server,established; content:\"|06 00 17 00 01|\"; offset:7; depth:5; sid:1212700; rev:1;)"
+    ],
+    "path": "validation/full-run/generated.rules",
+    "applied": true,
+    "command_output": {
+      "ok": true,
+      "changed": false,
+      "interface": "wan",
+      "device": "em0",
+      "uuid": "23719",
+      "mode": "inline",
+      "blocking": true,
+      "running": true,
+      "config_path": "/usr/local/etc/snort/snort_23719_em0/snort.conf"
+    }
+  },
+  "detection": {
+    "timestamp": "2026-10-13T14:55:07.375771",
+    "is_anomaly": false,
+    "ensemble_score": 0.9046961325966851,
+    "confidence": 0.09353913865167618,
+    "attack_type": null,
+    "ensemble_only_score": 0.9046961325966851,
+    "detection_basis": "ensemble"
+  },
+  "scope": "Requests used loopback; WAN packet dropping requires Kali test."
+}

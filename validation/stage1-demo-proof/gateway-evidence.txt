@@ -1,0 +1,16 @@
+STAGE 1 GATEWAY EVIDENCE | LIT101, FIT101, MV101, P101, P102
+Client exception 04 is confirmed as BLOCKED only when decision=BLOCK below.
+Watching validation/stage1-demo-proof/telemetry.jsonl
+tx=1000 | ALLOW | forwarded=YES | LIT101=738.97 mm | score=0.2668767791785278 | threshold=0.6741053273688491
+tx=2050 | ALLOW | forwarded=YES | LIT101=717.38 mm | score=0.3821167141114274 | threshold=0.6741053273688491
+tx=2100 | ALLOW | forwarded=YES | LIT101=695.8 mm | score=0.40295851972346486 | threshold=0.6741053273688491
+tx=2150 | ALLOW | forwarded=YES | LIT101=674.21 mm | score=0.5098617324115494 | threshold=0.6741053273688491
+tx=2200 | ALLOW | forwarded=YES | LIT101=652.62 mm | score=0.5183001220008133 | threshold=0.6741053273688491
+tx=2250 | ALLOW | forwarded=YES | LIT101=631.03 mm | score=0.4918666124440829 | threshold=0.6741053273688491
+tx=2283 | BLOCK | forwarded=NO | LIT101=616.78 mm | score=0.6765961773078487 | threshold=0.6741053273688491
+  Reason: model counterfactual crosses threshold for this actuator | Twin commit: withheld
+  Mock safety action: {'20': 0, '24': 0, '30': 0} | allowed records seen=283
+tx=4000 | BLOCK | forwarded=NO | LIT101=616.78 mm | score=0.6765961773078487 | threshold=0.6741053273688491
+  Reason: previously quarantined command; existing rule | Twin commit: withheld
+  Mock safety action: None | allowed records seen=283
+tx=4001 | ALLOW | forwarded=YES | LIT101=617.22 mm | score=0.6337433916226107 | threshold=0.6741053273688491

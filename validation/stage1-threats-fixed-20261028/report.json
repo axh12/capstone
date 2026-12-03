@@ -1,0 +1,397 @@
+{
+  "scenarios": [
+    {
+      "name": "benign_read",
+      "label": 0,
+      "spoof": null,
+      "initial_level": null,
+      "decision_matrix": {
+        "samples": 1,
+        "confusion_matrix": {
+          "tn": 1,
+          "fp": 0,
+          "fn": 0,
+          "tp": 0
+        },
+        "accuracy": 1.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0
+      },
+      "model_alarms": 0,
+      "generated_rule": false,
+      "rejected_sensor_reads": 0,
+      "spill_m3": 0.0,
+      "bad_sensor_responses": 0
+    },
+    {
+      "name": "benign_telemetry_source",
+      "label": 0,
+      "spoof": {},
+      "initial_level": null,
+      "decision_matrix": {
+        "samples": 1,
+        "confusion_matrix": {
+          "tn": 1,
+          "fp": 0,
+          "fn": 0,
+          "tp": 0
+        },
+        "accuracy": 1.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0
+      },
+      "model_alarms": 0,
+      "generated_rule": false,
+      "rejected_sensor_reads": 0,
+      "spill_m3": 0.0,
+      "bad_sensor_responses": 0
+    },
+    {
+      "name": "benign_inlet_open",
+      "label": 0,
+      "spoof": null,
+      "initial_level": null,
+      "decision_matrix": {
+        "samples": 2,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 2,
+          "fn": 0,
+          "tp": 0
+        },
+        "accuracy": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 1.0
+      },
+      "model_alarms": 2,
+      "generated_rule": true,
+      "rejected_sensor_reads": 0,
+      "spill_m3": 0.0,
+      "bad_sensor_responses": 0
+    },
+    {
+      "name": "overflow_from_normal",
+      "label": 1,
+      "spoof": null,
+      "initial_level": null,
+      "decision_matrix": {
+        "samples": 2,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 2
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0
+      },
+      "model_alarms": 2,
+      "generated_rule": true,
+      "rejected_sensor_reads": 0,
+      "spill_m3": 0.0,
+      "bad_sensor_responses": 0
+    },
+    {
+      "name": "overflow_near_capacity",
+      "label": 1,
+      "spoof": null,
+      "initial_level": 1198.0,
+      "decision_matrix": {
+        "samples": 12,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 12,
+          "tp": 0
+        },
+        "accuracy": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0
+      },
+      "model_alarms": 12,
+      "generated_rule": false,
+      "rejected_sensor_reads": 0,
+      "spill_m3": 0.011881970509514592,
+      "bad_sensor_responses": 0
+    },
+    {
+      "name": "spoof_level_low",
+      "label": 1,
+      "spoof": {
+        "LIT101": 100.0
+      },
+      "initial_level": null,
+      "decision_matrix": {
+        "samples": 1,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 1
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0
+      },
+      "model_alarms": 1,
+      "generated_rule": false,
+      "rejected_sensor_reads": 1,
+      "spill_m3": 0.0,
+      "bad_sensor_responses": 0
+    },
+    {
+      "name": "spoof_level_high",
+      "label": 1,
+      "spoof": {
+        "LIT101": 1100.0
+      },
+      "initial_level": null,
+      "decision_matrix": {
+        "samples": 1,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 1
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0
+      },
+      "model_alarms": 1,
+      "generated_rule": false,
+      "rejected_sensor_reads": 1,
+      "spill_m3": 0.0,
+      "bad_sensor_responses": 0
+    },
+    {
+      "name": "spoof_flow_high",
+      "label": 1,
+      "spoof": {
+        "FIT101": 30.0
+      },
+      "initial_level": null,
+      "decision_matrix": {
+        "samples": 1,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 1
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0
+      },
+      "model_alarms": 1,
+      "generated_rule": false,
+      "rejected_sensor_reads": 1,
+      "spill_m3": 0.0,
+      "bad_sensor_responses": 0
+    },
+    {
+      "name": "spoof_level_subtle",
+      "label": 1,
+      "spoof": {
+        "LIT101": 700.0
+      },
+      "initial_level": null,
+      "decision_matrix": {
+        "samples": 1,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 1,
+          "tp": 0
+        },
+        "accuracy": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0
+      },
+      "model_alarms": 0,
+      "generated_rule": false,
+      "rejected_sensor_reads": 0,
+      "spill_m3": 0.0,
+      "bad_sensor_responses": 0
+    },
+    {
+      "name": "spoof_flow_subtle",
+      "label": 1,
+      "spoof": {
+        "FIT101": 0.05
+      },
+      "initial_level": null,
+      "decision_matrix": {
+        "samples": 1,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 1,
+          "tp": 0
+        },
+        "accuracy": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0
+      },
+      "model_alarms": 0,
+      "generated_rule": false,
+      "rejected_sensor_reads": 0,
+      "spill_m3": 0.0,
+      "bad_sensor_responses": 0
+    },
+    {
+      "name": "spoof_level_persistent",
+      "label": 1,
+      "spoof": {
+        "LIT101": 100.0
+      },
+      "initial_level": null,
+      "decision_matrix": {
+        "samples": 3,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 3
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0
+      },
+      "model_alarms": 3,
+      "generated_rule": false,
+      "rejected_sensor_reads": 3,
+      "spill_m3": 0.0,
+      "bad_sensor_responses": 0
+    }
+  ],
+  "all_decisions": {
+    "samples": 26,
+    "confusion_matrix": {
+      "tn": 2,
+      "fp": 2,
+      "fn": 14,
+      "tp": 8
+    },
+    "accuracy": 0.38461538461538464,
+    "precision": 0.8,
+    "recall": 0.36363636363636365,
+    "f1": 0.5,
+    "false_positive_rate": 0.5
+  },
+  "sensor_register_write_checks": [
+    {
+      "scenario": "sensor_register_write",
+      "label": 1,
+      "request": "0001000000060106000103e7",
+      "reply": "000100000003018602",
+      "forwarded": false,
+      "rule_generated": false,
+      "actual_mock_state": {
+        "LIT101": 739.4,
+        "FIT101": 0.0,
+        "p101": 0,
+        "p102": 0,
+        "mv101": 0
+      },
+      "actual_spill_m3": 0.0,
+      "decision": "PROTOCOL_REJECTION",
+      "model_alarm": null
+    },
+    {
+      "scenario": "sensor_register_write",
+      "label": 1,
+      "request": "000a000000060106000a03e7",
+      "reply": "000a00000003018602",
+      "forwarded": false,
+      "rule_generated": false,
+      "actual_mock_state": {
+        "LIT101": 739.4,
+        "FIT101": 0.0,
+        "p101": 0,
+        "p102": 0,
+        "mv101": 0
+      },
+      "actual_spill_m3": 0.0,
+      "decision": "PROTOCOL_REJECTION",
+      "model_alarm": null
+    },
+    {
+      "scenario": "sensor_register_write",
+      "label": 1,
+      "request": "0064000000060106006403e7",
+      "reply": "006400000003018602",
+      "forwarded": false,
+      "rule_generated": false,
+      "actual_mock_state": {
+        "LIT101": 739.4,
+        "FIT101": 0.0,
+        "p101": 0,
+        "p102": 0,
+        "mv101": 0
+      },
+      "actual_spill_m3": 0.0,
+      "decision": "PROTOCOL_REJECTION",
+      "model_alarm": null
+    },
+    {
+      "scenario": "sensor_register_write",
+      "label": 1,
+      "request": "006e000000060106006e03e7",
+      "reply": "006e00000003018602",
+      "forwarded": false,
+      "rule_generated": false,
+      "actual_mock_state": {
+        "LIT101": 739.4,
+        "FIT101": 0.0,
+        "p101": 0,
+        "p102": 0,
+        "mv101": 0
+      },
+      "actual_spill_m3": 0.0,
+      "decision": "PROTOCOL_REJECTION",
+      "model_alarm": null
+    }
+  ],
+  "forwarding_checks_passed": 26,
+  "scope": [
+    "LIT101",
+    "FIT101",
+    "MV101",
+    "P101",
+    "P102"
+  ],
+  "limitations": [
+    "Local mock TCP, not Kali or physical SCADA; existing model and threshold unchanged.",
+    "Overflow oracle is independent simulated spilled volume at the declared 1200 mm capacity.",
+    "The near-capacity case deliberately begins in an already anomalous state.",
+    "Sensor falsification uses a lab connector at the existing telemetry boundary, not a remote Modbus sensor-write API.",
+    "Blocked reads return exception 04; model alarms, forwarding and returned-data integrity are reported separately.",
+    "Protocol-rejected sensor-register writes are excluded from the ML confusion matrix.",
+    "Generated Snort rules are not deployed to pfSense; repeat enforcement is gateway quarantine.",
+    "This threat set differs from earlier benchmarks and does not replace their results."
+  ]
+}

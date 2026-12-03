@@ -1,0 +1,47 @@
+{
+  "scoring_version": "normal_ecdf_v1",
+  "feature_source": "swat",
+  "runtime_sklearn": "1.9.1",
+  "protocol": "pre_attack",
+  "split": {
+    "train_normal": 1196,
+    "calibration_normal": 299,
+    "test": 11701,
+    "test_normal": 5521,
+    "test_attack": 6180,
+    "test_start": "2019-12-06T10:30:00+00:00"
+  },
+  "calibration": {
+    "threshold": 0.9769166666666664,
+    "samples": 299,
+    "confusion_matrix": {
+      "tn": 296,
+      "fp": 3,
+      "fn": 0,
+      "tp": 0
+    },
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "false_positive_rate": 0.010033444816053512
+  },
+  "held_out": {
+    "threshold": 0.9769166666666664,
+    "samples": 11701,
+    "confusion_matrix": {
+      "tn": 0,
+      "fp": 5521,
+      "fn": 95,
+      "tp": 6085
+    },
+    "precision": 0.5242977770118904,
+    "recall": 0.9846278317152104,
+    "f1": 0.6842460362082536,
+    "false_positive_rate": 1.0
+  },
+  "limitations": [
+    "No threshold selected from test labels; this is not a deployment acceptance gate.",
+    "A single dataset can contain temporal drift and correlated neighboring samples.",
+    "SWaT models require SWaT sensor values, not unrelated Twin sensor substitutions."
+  ]
+}

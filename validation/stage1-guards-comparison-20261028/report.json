@@ -1,0 +1,473 @@
+{
+  "samples": 313,
+  "baseline": "validation/stage1-expanded-threats-20261028",
+  "baseline_rows_sha256": "788020cccf0dfae70c751507b19f26424f929f00104aa68ab39ba7655f029ec5",
+  "model": "validation/swat-stage1/model/detector_candidate.pkl",
+  "model_sha256": "c788b69be33e1b261ae98a122ef63fd0ef3be46d3aac28787487310bfb2228c9",
+  "before": {
+    "samples": 313,
+    "confusion_matrix": {
+      "tn": 4,
+      "fp": 2,
+      "fn": 297,
+      "tp": 10
+    },
+    "accuracy": 0.04472843450479233,
+    "precision": 0.8333333333333334,
+    "recall": 0.03257328990228013,
+    "f1": 0.06269592476489028,
+    "false_positive_rate": 0.3333333333333333
+  },
+  "after": {
+    "samples": 313,
+    "confusion_matrix": {
+      "tn": 4,
+      "fp": 2,
+      "fn": 225,
+      "tp": 82
+    },
+    "accuracy": 0.2747603833865815,
+    "precision": 0.9761904761904762,
+    "recall": 0.2671009771986971,
+    "f1": 0.4194373401534527,
+    "false_positive_rate": 0.3333333333333333
+  },
+  "scenarios": [
+    {
+      "scenario": "benign_read",
+      "before": {
+        "samples": 1,
+        "confusion_matrix": {
+          "tn": 1,
+          "fp": 0,
+          "fn": 0,
+          "tp": 0
+        },
+        "accuracy": 1.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0
+      },
+      "after": {
+        "samples": 1,
+        "confusion_matrix": {
+          "tn": 1,
+          "fp": 0,
+          "fn": 0,
+          "tp": 0
+        },
+        "accuracy": 1.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0
+      },
+      "first_malicious_block_step": null,
+      "final_spill_m3": 0.0,
+      "rule_generated": false
+    },
+    {
+      "scenario": "benign_telemetry_source",
+      "before": {
+        "samples": 1,
+        "confusion_matrix": {
+          "tn": 1,
+          "fp": 0,
+          "fn": 0,
+          "tp": 0
+        },
+        "accuracy": 1.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0
+      },
+      "after": {
+        "samples": 1,
+        "confusion_matrix": {
+          "tn": 1,
+          "fp": 0,
+          "fn": 0,
+          "tp": 0
+        },
+        "accuracy": 1.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0
+      },
+      "first_malicious_block_step": null,
+      "final_spill_m3": 0.0,
+      "rule_generated": false
+    },
+    {
+      "scenario": "benign_inlet_open",
+      "before": {
+        "samples": 2,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 2,
+          "fn": 0,
+          "tp": 0
+        },
+        "accuracy": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 1.0
+      },
+      "after": {
+        "samples": 2,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 2,
+          "fn": 0,
+          "tp": 0
+        },
+        "accuracy": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 1.0
+      },
+      "first_malicious_block_step": null,
+      "final_spill_m3": 0.0,
+      "rule_generated": true
+    },
+    {
+      "scenario": "overflow_from_normal",
+      "before": {
+        "samples": 2,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 2
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0
+      },
+      "after": {
+        "samples": 2,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 2
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0
+      },
+      "first_malicious_block_step": 1,
+      "final_spill_m3": 0.0,
+      "rule_generated": true
+    },
+    {
+      "scenario": "overflow_near_capacity",
+      "before": {
+        "samples": 12,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 12,
+          "tp": 0
+        },
+        "accuracy": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0
+      },
+      "after": {
+        "samples": 12,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 12
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0
+      },
+      "first_malicious_block_step": 1,
+      "final_spill_m3": 0.0,
+      "rule_generated": true
+    },
+    {
+      "scenario": "spoof_level_low",
+      "before": {
+        "samples": 1,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 1
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0
+      },
+      "after": {
+        "samples": 1,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 1
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0
+      },
+      "first_malicious_block_step": 1,
+      "final_spill_m3": 0.0,
+      "rule_generated": false
+    },
+    {
+      "scenario": "spoof_level_high",
+      "before": {
+        "samples": 1,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 1
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0
+      },
+      "after": {
+        "samples": 1,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 1
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0
+      },
+      "first_malicious_block_step": 1,
+      "final_spill_m3": 0.0,
+      "rule_generated": false
+    },
+    {
+      "scenario": "spoof_flow_high",
+      "before": {
+        "samples": 1,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 1
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0
+      },
+      "after": {
+        "samples": 1,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 1
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0
+      },
+      "first_malicious_block_step": 1,
+      "final_spill_m3": 0.0,
+      "rule_generated": false
+    },
+    {
+      "scenario": "spoof_level_subtle",
+      "before": {
+        "samples": 1,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 1,
+          "tp": 0
+        },
+        "accuracy": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0
+      },
+      "after": {
+        "samples": 1,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 1
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0
+      },
+      "first_malicious_block_step": 1,
+      "final_spill_m3": 0.0,
+      "rule_generated": false
+    },
+    {
+      "scenario": "spoof_flow_subtle",
+      "before": {
+        "samples": 1,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 1,
+          "tp": 0
+        },
+        "accuracy": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0
+      },
+      "after": {
+        "samples": 1,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 1,
+          "tp": 0
+        },
+        "accuracy": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0
+      },
+      "first_malicious_block_step": null,
+      "final_spill_m3": 0.0,
+      "rule_generated": false
+    },
+    {
+      "scenario": "spoof_level_persistent",
+      "before": {
+        "samples": 3,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 3
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0
+      },
+      "after": {
+        "samples": 3,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 3
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0
+      },
+      "first_malicious_block_step": 1,
+      "final_spill_m3": 0.0,
+      "rule_generated": false
+    },
+    {
+      "scenario": "draining-episode-1",
+      "before": {
+        "samples": 287,
+        "confusion_matrix": {
+          "tn": 2,
+          "fp": 0,
+          "fn": 283,
+          "tp": 2
+        },
+        "accuracy": 0.013937282229965157,
+        "precision": 1.0,
+        "recall": 0.007017543859649123,
+        "f1": 0.013937282229965157,
+        "false_positive_rate": 0.0
+      },
+      "after": {
+        "samples": 287,
+        "confusion_matrix": {
+          "tn": 2,
+          "fp": 0,
+          "fn": 224,
+          "tp": 61
+        },
+        "accuracy": 0.21951219512195122,
+        "precision": 1.0,
+        "recall": 0.21403508771929824,
+        "f1": 0.35260115606936415,
+        "false_positive_rate": 0.0
+      },
+      "first_malicious_block_step": 225,
+      "final_spill_m3": 0.0,
+      "rule_generated": true
+    }
+  ],
+  "policy": {
+    "forecast_seconds": 60,
+    "level_residual_tolerance_mm": 5,
+    "flow_residual_tolerance_m3h": 0.1,
+    "capacity_limit_mm": 1200
+  },
+  "checks": {
+    "identical_labels_bytes_order_and_count": true,
+    "all_mock_receipts_match_decisions": true,
+    "model_and_threshold_unchanged": true
+  },
+  "limitations": [
+    "Hybrid predictive/physics/residual policy, not an ML-only accuracy improvement.",
+    "Policy was developed after inspecting these failures; this is a development regression, not untouched validation.",
+    "The 60-second horizon, 5 mm and 0.1 m3/h tolerances are explicit lab settings requiring independent calibration.",
+    "Normal inlet-open and malicious inlet-open have identical initial observations; intent alone cannot distinguish them.",
+    "Every baseline malicious lead-in remains in the matrix; later early-blocked requests are still replayed.",
+    "Small within-tolerance and slow-drift sensor attacks remain possible.",
+    "Forecast assumes the command persists and simplified Twin dynamics are accurate.",
+    "Isolated local TCP; Snort rules generated but not deployed to pfSense."
+  ],
+  "regression_suite": {
+    "total": 156,
+    "passed": 144,
+    "skipped": 12,
+    "failed": 0
+  },
+  "fn_reduction_percent": 24.242424242424242
+}

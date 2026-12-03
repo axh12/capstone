@@ -50,6 +50,7 @@ class ArduinoSerialStage1Connector:
         self.timeout = float(timeout)
         self.enable_actuation = bool(enable_actuation)
         self.startup_wait = max(0.0, float(startup_wait))
+        self._connection = None
 
     def _serial(self):
         try:
@@ -88,12 +89,16 @@ class ArduinoSerialStage1Connector:
                 connection.reset_input_buffer()
             connection.write(b"STATUS\n")
             connection.flush()
-            deadline = time.monotonic() + max(self.timeout, 2.0)
+            deadline = time.monotonic() + max(self.timeout, 3.0)
             while time.monotonic() < deadline:
                 raw = connection.readline()
                 if not raw:
                     break
                 self._parse_line(raw.decode("utf-8", errors="replace"), state)
+                if {"LIT101", "FIT101", "p101"}.issubset(state):
+                    break
+        if not {"LIT101", "FIT101", "p101"}.issubset(state):
+            raise TimeoutError(f"Incomplete Arduino status from {self.port}: {state}")
         return state
 
     def read_commands(self) -> Dict[str, int]:

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="730" viewBox="0 0 960 730">
+<rect width="960" height="730" fill="#f8fafc"/>
+<g font-family="Arial, sans-serif" fill="#172536">
+<text x="480" y="45" text-anchor="middle" font-size="27" font-weight="bold">End-to-end pipeline confusion matrix</text>
+<text x="480" y="77" text-anchor="middle" font-size="16">Modbus → Digital Twin → AD + SEM → gateway → mock SCADA</text>
+<text x="480" y="108" text-anchor="middle" font-size="15">Trained SWaT process model · 160 transactions · 5 repeats per scenario</text>
+<text x="410" y="158" text-anchor="middle" font-size="18">Predicted normal</text>
+<text x="410" y="182" text-anchor="middle" font-size="15">ALLOW / forwarded</text>
+<text x="670" y="158" text-anchor="middle" font-size="18">Predicted attack</text>
+<text x="670" y="182" text-anchor="middle" font-size="15">BLOCK / withheld</text>
+<text x="160" y="286" text-anchor="middle" font-size="18">Actual normal</text>
+<text x="160" y="456" text-anchor="middle" font-size="18">Actual attack</text>
+<rect x="285" y="205" width="250" height="160" rx="8" fill="#c6e8dc"/>
+<text x="410" y="247" text-anchor="middle" font-size="19">True negative</text>
+<text x="410" y="306" text-anchor="middle" font-size="44" font-weight="bold">40</text>
+<text x="410" y="341" text-anchor="middle" font-size="16">50% of actual class</text>
+<rect x="545" y="205" width="250" height="160" rx="8" fill="#f7cec6"/>
+<text x="670" y="247" text-anchor="middle" font-size="19">False positive</text>
+<text x="670" y="306" text-anchor="middle" font-size="44" font-weight="bold">40</text>
+<text x="670" y="341" text-anchor="middle" font-size="16">50% of actual class</text>
+<rect x="285" y="375" width="250" height="160" rx="8" fill="#f7cec6"/>
+<text x="410" y="417" text-anchor="middle" font-size="19">False negative</text>
+<text x="410" y="476" text-anchor="middle" font-size="44" font-weight="bold">80</text>
+<text x="410" y="511" text-anchor="middle" font-size="16">100% of actual class</text>
+<rect x="545" y="375" width="250" height="160" rx="8" fill="#c6e8dc"/>
+<text x="670" y="417" text-anchor="middle" font-size="19">True positive</text>
+<text x="670" y="476" text-anchor="middle" font-size="44" font-weight="bold">0</text>
+<text x="670" y="511" text-anchor="middle" font-size="16">0% of actual class</text>
+<text x="480" y="578" text-anchor="middle" font-size="18">Accuracy 25% · Precision 0% · Recall 0% · F1 0%</text>
+<text x="480" y="610" text-anchor="middle" font-size="17">Mock receipt matched gateway decision: 160 / 160</text>
+<text x="480" y="650" text-anchor="middle" font-size="14">Synthetic local scenarios; correlated repetitions; no pfSense or physical plant.</text>
+<text x="480" y="676" text-anchor="middle" font-size="14">Eight requests per episode; sustained-dosing smoke run is excluded.</text>
+<text x="480" y="702" text-anchor="middle" font-size="14">Scenario labels specify intent; attack lead-in commands count as attacks.</text>
+</g></svg>

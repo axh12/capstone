@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="590" viewBox="0 0 820 590">
+<rect width="820" height="590" fill="#f8fafc"/>
+<g font-family="sans-serif" fill="#172536" text-anchor="middle">
+<text x="410" y="35" font-size="23" font-weight="bold">End-to-end regression: ALL requests</text>
+<text x="410" y="66" font-size="14">Stage 1 · actual trained model · real loopback Modbus TCP</text>
+<text x="340" y="112">Predicted normal / ALLOW</text>
+<text x="590" y="112">Predicted malicious / BLOCK</text>
+<text x="100" y="227">Actual benign</text>
+<text x="100" y="387">Actual malicious</text>
+<rect x="220" y="140" width="235" height="145" rx="8" fill="#c6e8dc"/>
+<text x="337" y="183" font-size="20">TN</text>
+<text x="337" y="245" font-size="43">2</text>
+<rect x="470" y="140" width="235" height="145" rx="8" fill="#f7cec6"/>
+<text x="587" y="183" font-size="20">FP</text>
+<text x="587" y="245" font-size="43">0</text>
+<rect x="220" y="300" width="235" height="145" rx="8" fill="#f7cec6"/>
+<text x="337" y="343" font-size="20">FN</text>
+<text x="337" y="405" font-size="43">283</text>
+<rect x="470" y="300" width="235" height="145" rx="8" fill="#c6e8dc"/>
+<text x="587" y="343" font-size="20">TP</text>
+<text x="587" y="405" font-size="43">2</text>
+<text x="410" y="485">n=287 · Precision 100.00% · Recall 0.70%</text>
+<text x="410" y="515">Accuracy 1.39% · F1 1.39%</text>
+<text x="410" y="550" font-size="13">Includes every allowed malicious lead-in request as FN.</text>
+<text x="410" y="575" font-size="13">Snort rule generated; replay enforced by gateway quarantine; no pfSense deployment.</text>
+</g></svg>

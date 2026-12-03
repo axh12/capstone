@@ -1,0 +1,4 @@
+STAGE 1 DEMO | destination=127.0.0.1:45373 | LIT101 / FIT101 / MV101 / P101 / P102
+
+NORMAL: turn on Stage-1 transfer pump P101 (register 20 = 1).
+ALLOWED | tx=1000 | write acknowledged; confirm forwarded=YES on Ubuntu.

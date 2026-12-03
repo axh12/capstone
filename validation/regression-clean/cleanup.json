@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "changed": true,
+  "rules": 0,
+  "backup": "/conf/capstone-backups/snort-23719-40568a530fc45708.json",
+  "interface": "wan",
+  "device": "em0",
+  "uuid": "23719",
+  "mode": "inline",
+  "blocking": true,
+  "running": true,
+  "config_path": "/usr/local/etc/snort/snort_23719_em0/snort.conf"
+}

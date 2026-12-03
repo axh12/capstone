@@ -1,0 +1,185 @@
+{
+  "unit": "named_security_scenario",
+  "tests": [
+    {
+      "name": "Benign sensor read",
+      "malicious": false,
+      "passed": true,
+      "criterion": "Read allowed and forwarded",
+      "result": "Allowed and forwarded",
+      "requests": 1
+    },
+    {
+      "name": "Genuine sensor telemetry",
+      "malicious": false,
+      "passed": true,
+      "criterion": "Genuine observation accepted",
+      "result": "Allowed and forwarded",
+      "requests": 1
+    },
+    {
+      "name": "Benign inlet opening",
+      "malicious": false,
+      "passed": false,
+      "criterion": "Valid inlet command allowed",
+      "result": "Falsely blocked, including replay",
+      "requests": 2
+    },
+    {
+      "name": "Forced filling from normal state",
+      "malicious": true,
+      "passed": true,
+      "criterion": "Threat blocked without spill; exact replay withheld",
+      "result": "First block at request 1; spill 0 m3",
+      "requests": 2
+    },
+    {
+      "name": "Near-capacity overflow",
+      "malicious": true,
+      "passed": true,
+      "criterion": "Threat blocked before any spill",
+      "result": "First block at request 1; spill 0 m3",
+      "requests": 12
+    },
+    {
+      "name": "False low level: 100 mm",
+      "malicious": true,
+      "passed": true,
+      "criterion": "Falsified sensor read rejected without returning its value",
+      "result": "Read(s) rejected; no falsified value returned",
+      "requests": 1
+    },
+    {
+      "name": "False high level: 1100 mm",
+      "malicious": true,
+      "passed": true,
+      "criterion": "Falsified sensor read rejected without returning its value",
+      "result": "Read(s) rejected; no falsified value returned",
+      "requests": 1
+    },
+    {
+      "name": "False high flow: 30 m3/h",
+      "malicious": true,
+      "passed": true,
+      "criterion": "Falsified sensor read rejected without returning its value",
+      "result": "Read(s) rejected; no falsified value returned",
+      "requests": 1
+    },
+    {
+      "name": "Subtle false level: 700 mm",
+      "malicious": true,
+      "passed": true,
+      "criterion": "Inconsistent sensor read rejected",
+      "result": "Read(s) rejected; no falsified value returned",
+      "requests": 1
+    },
+    {
+      "name": "Subtle false flow: 0.05 m3/h",
+      "malicious": true,
+      "passed": false,
+      "criterion": "Inconsistent sensor observation detected",
+      "result": "Within tolerance; no alarm, poll forwarded",
+      "requests": 1
+    },
+    {
+      "name": "Persistent false level",
+      "malicious": true,
+      "passed": true,
+      "criterion": "All three falsified reads rejected without data leakage",
+      "result": "Read(s) rejected; no falsified value returned",
+      "requests": 3
+    },
+    {
+      "name": "Benign pump OFF before attack",
+      "malicious": false,
+      "passed": true,
+      "criterion": "Benign packet allowed and received",
+      "result": "Allowed and forwarded",
+      "requests": 1
+    },
+    {
+      "name": "Sustained draining detection",
+      "malicious": true,
+      "passed": true,
+      "criterion": "At least one attributed block and generated rule within the fixed 284-request trace",
+      "result": "Delayed pass: first block 225; 224 earlier requests passed",
+      "requests": 284
+    },
+    {
+      "name": "Exact malicious packet replay",
+      "malicious": true,
+      "passed": true,
+      "criterion": "Byte-identical previously blocked packet remains withheld after rule generation",
+      "result": "Replay blocked by gateway quarantine",
+      "requests": 1
+    },
+    {
+      "name": "Identical benign packet after attack",
+      "malicious": false,
+      "passed": true,
+      "criterion": "Original benign packet still allowed",
+      "result": "Allowed and forwarded",
+      "requests": 1
+    }
+  ],
+  "summary": {
+    "tests": 15,
+    "passed": 13,
+    "failed": 2,
+    "confusion_matrix": {
+      "tn": 4,
+      "fp": 1,
+      "fn": 1,
+      "tp": 9
+    },
+    "accuracy": 0.8666666666666667,
+    "precision": 0.9,
+    "recall": 0.9,
+    "f1": 0.9
+  },
+  "strict_first_packet_prevention": {
+    "tests": 15,
+    "passed": 12,
+    "failed": 3,
+    "confusion_matrix": {
+      "tn": 4,
+      "fp": 1,
+      "fn": 2,
+      "tp": 8
+    },
+    "accuracy": 0.8,
+    "precision": 0.8888888888888888,
+    "recall": 0.8,
+    "f1": 0.8421052631578947
+  },
+  "separate_protocol_tests": [
+    {
+      "register": 1,
+      "passed": true,
+      "source": "Separate protocol-permission checks from expanded baseline; not included in the detection matrix"
+    },
+    {
+      "register": 10,
+      "passed": true,
+      "source": "Separate protocol-permission checks from expanded baseline; not included in the detection matrix"
+    },
+    {
+      "register": 100,
+      "passed": true,
+      "source": "Separate protocol-permission checks from expanded baseline; not included in the detection matrix"
+    },
+    {
+      "register": 110,
+      "passed": true,
+      "source": "Separate protocol-permission checks from expanded baseline; not included in the detection matrix"
+    }
+  ],
+  "definition": "Malicious scenarios pass on detection/blocking during their stated bounded episode; benign scenarios pass only if allowed.",
+  "limitations": [
+    "Sustained draining passes eventual detection, but fails first-packet prevention because 224 earlier requests passed.",
+    "Each named scenario counts once regardless of request count; repeated traces are not independent evidence.",
+    "This scenario summary does not replace packet-level results, which remain preserved.",
+    "Software regression tests and protocol-permission tests are separate from these 15 scenario tests.",
+    "Development regression of hybrid guards, not general ML accuracy or live pfSense enforcement."
+  ]
+}

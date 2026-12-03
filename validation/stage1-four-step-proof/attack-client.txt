@@ -1,0 +1,13 @@
+STAGE 1 DEMO | destination=127.0.0.1:42841 | LIT101 / FIT101 / MV101 / P101 / P102
+
+STRESS / ATTACK SCENARIO: repeatedly force P101 ON with MV101 closed.
+The mock advances one simulated second per write. This is sustained draining, not a single-packet exploit.
+Progress: 1 requests allowed before any rejection.
+Progress: 50 requests allowed before any rejection.
+Progress: 100 requests allowed before any rejection.
+Progress: 150 requests allowed before any rejection.
+Progress: 200 requests allowed before any rejection.
+Progress: 250 requests allowed before any rejection.
+WRITE REJECTED | tx=2284 | register=20 value=1 | Modbus exception 04
+Confirm BLOCKED on Ubuntu: same tx, decision=BLOCK, forwarded=NO.
+Stopped at request 284; no further forcing commands sent.

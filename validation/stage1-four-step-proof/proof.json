@@ -1,0 +1,69 @@
+{
+  "mode": "actual-trained-model",
+  "network": "local-loopback; not Kali VM evidence",
+  "normal": {
+    "requests": 1,
+    "forwarded": 1,
+    "last_transaction": 1000,
+    "last_decision": "ALLOW",
+    "last_forwarded": true,
+    "reason": "no process anomaly; no command rule",
+    "mock_p101": 0,
+    "mock_state": {
+      "LIT101": 739.4,
+      "FIT101": 0.0,
+      "p101": 0,
+      "p102": 0,
+      "mv101": 0
+    }
+  },
+  "attack": {
+    "requests": 284,
+    "forwarded": 283,
+    "last_transaction": 2284,
+    "last_decision": "BLOCK",
+    "last_forwarded": false,
+    "reason": "model counterfactual crosses threshold for this actuator",
+    "mock_p101": 0,
+    "mock_state": {
+      "LIT101": 617.22,
+      "FIT101": 0.0,
+      "p101": 0,
+      "p102": 0,
+      "mv101": 0
+    }
+  },
+  "repeat": {
+    "requests": 1,
+    "forwarded": 0,
+    "last_transaction": 2284,
+    "last_decision": "BLOCK",
+    "last_forwarded": false,
+    "reason": "previously quarantined command; existing rule",
+    "mock_p101": 0,
+    "mock_state": {
+      "LIT101": 617.22,
+      "FIT101": 0.0,
+      "p101": 0,
+      "p102": 0,
+      "mv101": 0
+    }
+  },
+  "recovery": {
+    "requests": 1,
+    "forwarded": 1,
+    "last_transaction": 1000,
+    "last_decision": "ALLOW",
+    "last_forwarded": true,
+    "reason": "no process anomaly; no command rule",
+    "mock_p101": 0,
+    "mock_state": {
+      "LIT101": 617.22,
+      "FIT101": 0.0,
+      "p101": 0,
+      "p102": 0,
+      "mv101": 0
+    }
+  },
+  "command_rule_verified": true
+}
