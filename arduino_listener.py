@@ -40,8 +40,16 @@ def listen(args: argparse.Namespace) -> None:
                 print(f"Listening on {args.port} at {args.baudrate} baud", flush=True)
                 with open_connection(args.port, args.baudrate, args.timeout) as connection:
                     time.sleep(args.startup_wait)
+                    if hasattr(connection, "reset_input_buffer"):
+                        connection.reset_input_buffer()
                     state = {}
+                    next_status = 0.0
                     while True:
+                        now = time.monotonic()
+                        if now >= next_status:
+                            connection.write(b"STATUS\n")
+                            connection.flush()
+                            next_status = now + args.poll_interval
                         raw = connection.readline()
                         if not raw:
                             continue
@@ -73,9 +81,13 @@ def main() -> int:
     parser.add_argument("--baudrate", type=int, default=9600)
     parser.add_argument("--timeout", type=float, default=1.0)
     parser.add_argument("--startup-wait", type=float, default=3.0)
+    parser.add_argument("--poll-interval", type=float, default=2.0,
+                        help="Seconds between STATUS requests; the port stays open")
     parser.add_argument("--reconnect-delay", type=float, default=2.0)
     parser.add_argument("--jsonl", type=Path, help="Optional telemetry JSONL output file")
     args = parser.parse_args()
+    if args.poll_interval < 1.0:
+        parser.error("--poll-interval must be at least 1 second")
     try:
         listen(args)
     except KeyboardInterrupt:
