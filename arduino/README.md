@@ -48,3 +48,45 @@ line but does not publish it as fresh `LIT101` data. `NO ECHO` means there is no
 cached value to display. `Distance valid: NO` and `Echo duration: 0 us` indicate
 the current sample failed even when the LCD/serial display is holding a
 previous distance.
+
+## Anomaly-gated pump commands from Kali
+
+`arduino_anomaly_gateway.py` receives pump commands on Ubuntu, scores each
+`PUMP ON` request with the trained real-time anomaly detector, and sends it to
+the Arduino only when the decision is `ALLOW`. Detection/model errors fail
+closed. `PUMP OFF` is always forwarded as a safe stop. The Nano's firmware
+still enforces its full-tank/no-echo checks. The gateway holds the serial port
+open so repeated requests do not repeatedly reset the Nano.
+
+On Ubuntu, close `picocom` and `arduino_listener.py` first; only one process
+can own `/dev/ttyUSB0`. Then start the gateway from the project root:
+
+```bash
+source dt-venv/bin/activate
+export ARDUINO_GATEWAY_TOKEN="$(openssl rand -hex 24)"
+python3 arduino_anomaly_gateway.py --serial /dev/ttyUSB0 \
+  --model anomaly_detection_ensemble.pkl --port 8080
+```
+
+Keep that terminal open. Copy the token value for use in Kali. From Kali, send
+commands to Ubuntu's gateway address (for this VM, `192.168.58.105`):
+
+```bash
+curl -sS -X POST http://192.168.58.105:8080/pump \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"command":"PUMP ON"}'
+```
+
+The response reports `ALLOW`/`BLOCK`, the anomaly score, and the Arduino ACK or
+error. A blocked request is never written to serial. To stop the pump:
+
+```bash
+curl -sS -X POST http://192.168.58.105:8080/pump \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"command":"PUMP OFF"}'
+```
+
+The endpoint is separate from the Digital Twin Modbus port `5020`; Kali must
+send physical pump commands to port `8080`, not write register 20 on `5020`.
