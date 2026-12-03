@@ -64,16 +64,11 @@ void printStatus() {
   Serial.print("Flow:"); Serial.print(flowRate, 1); Serial.println("L/m");
 
   // Diagnostic lines follow the LCD-matching display lines.
-  Serial.print("Distance valid: ");
-  Serial.println(distance >= 0 ? "YES" : "NO");
   Serial.print("Echo duration: ");
   Serial.print(lastEchoDuration);
   Serial.println(" us");
-  Serial.print("Control mode: ");
-  Serial.println(remoteControl ? "REMOTE" : "AUTO");
   Serial.print("Pump command: ");
   Serial.println(pumpCommandedOn ? "ON" : "OFF");
-  Serial.println("Pump feedback: NOT AVAILABLE");
 }
 
 void handleCommand(char *command) {
