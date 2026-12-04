@@ -31,7 +31,8 @@ LOG = logging.getLogger("arduino_anomaly_gateway")
 class PersistentArduino:
     """Keep one USB serial session open so each command does not reset the Nano."""
 
-    def __init__(self, port: str, baudrate: int, startup_wait: float):
+    def __init__(self, port: str, baudrate: int, startup_wait: float,
+                 reset_on_open: bool = False):
         try:
             import serial
         except ImportError as exc:
@@ -42,31 +43,68 @@ class PersistentArduino:
             port=None, baudrate=baudrate, timeout=0.2,
             dsrdtr=False, rtscts=False,
         )
-        self._serial.dtr = False
+        # reset_on_open lets DTR reset the Nano once when the port opens; the
+        # sketch boots with the pump OFF. Some VirtualBox USB passthrough setups
+        # only deliver live data after this reset.
+        if not reset_on_open:
+            self._serial.dtr = False
         self._serial.rts = False
         self._serial.port = port
         self._serial.open()
         time.sleep(max(0.0, startup_wait))
-        self._serial.reset_input_buffer()
-        reply = self._send_and_wait("REMOTE ENABLE")
+        reply = self._command_with_resync("REMOTE ENABLE")
         if not reply.startswith("ACK:"):
             self.close()
             raise RuntimeError(f"Arduino did not enable remote mode: {reply}")
         LOG.info("Arduino connected on %s; remote mode enabled", port)
 
+    # Replies meaning the firmware's line buffer held stray bytes (e.g. serial
+    # noise around a reset) that were glued onto our command.
+    _GARBLED_REPLIES = ("ERROR: COMMAND TOO LONG", "ERROR: UNKNOWN COMMAND")
+
+    def _resync(self) -> None:
+        """Terminate any partial line in the firmware's buffer and drop replies."""
+        self._serial.write(b"\n")
+        self._serial.flush()
+        time.sleep(0.3)
+        self._serial.reset_input_buffer()
+
+    def _command_with_resync(self, command: str) -> str:
+        self._resync()
+        reply = self._send_and_wait(command)
+        if reply in self._GARBLED_REPLIES:
+            LOG.warning("Arduino replied %r to %s; resyncing and retrying once", reply, command)
+            self._resync()
+            reply = self._send_and_wait(command)
+        return reply
+
     def _send_and_wait(self, command: str, timeout: float = 3.0) -> str:
         self._serial.write((command + "\n").encode("ascii"))
         self._serial.flush()
         deadline = time.monotonic() + timeout
+        received = 0
+        nul_bytes = 0
         while time.monotonic() < deadline:
-            line = self._serial.readline().decode("utf-8", errors="replace").strip()
+            # read_until honours the port timeout and the size cap; pyserial's
+            # inherited readline() does not, so a stream without newlines
+            # (e.g. a flood of NUL bytes from a broken USB link) never returns.
+            raw = self._serial.read_until(b"\n", 256)
+            received += len(raw)
+            nul_bytes += raw.count(0)
+            line = raw.decode("utf-8", errors="replace").strip("\x00 \t\r\n")
             if line.startswith(("ACK:", "ERROR:")):
                 return line
+        if received and nul_bytes * 2 > received:
+            raise RuntimeError(
+                f"Serial link returns garbage ({nul_bytes} of {received} bytes are NUL) "
+                f"instead of Arduino text: check the USB passthrough, cable, baud rate "
+                f"and Arduino power"
+            )
         raise TimeoutError(f"No Arduino acknowledgement for {command}")
 
     def command(self, command: str) -> str:
         with self._lock:
-            return self._send_and_wait(command)
+            return self._command_with_resync(command)
 
     def close(self) -> None:
         serial_conn = getattr(self, "_serial", None)

@@ -31,7 +31,19 @@ def main() -> None:
         default=None,
         help="JSON config for mediated bidirectional Stage-1 communication",
     )
+    parser.add_argument("--deploy-pfsense", action="store_true",
+                        help="Deploy rules for confirmed anomalies to pfSense Snort "
+                             "(validated with snort -T, then reloaded); implies --block")
+    parser.add_argument("--pfsense-config", default="pfsense-deployment.json")
+    parser.add_argument("--pfsense-instance", default="snort_23719_em0")
     args = parser.parse_args()
+    deployer = None
+    if args.deploy_pfsense:
+        from pfsense_deployer import PfSenseDeployer, managed_rules
+        args.block = True  # an inline IPS rule must drop, not only alert
+        deployer = PfSenseDeployer.from_config(args.pfsense_config, args.pfsense_instance)
+        count = len(managed_rules(deployer.read_rules_file()))
+        print(f"pfSense Snort reachable at {deployer.host}: {count} Capstone rule(s) active")
 
     # NetworkSniffer currently auto-detects the interface.  Keep this runner
     # intentionally small and safe; interface selection can be supplied by
@@ -67,6 +79,7 @@ def main() -> None:
         stage1_connector=stage1,
         stage1_sync_interval_seconds=stage1_interval,
         stage1_command_allowlist=stage1_allowlist,
+        rule_deployer=deployer,
     )
     if args.interface and hasattr(orchestrator.network_source, "interface"):
         orchestrator.network_source.interface = args.interface

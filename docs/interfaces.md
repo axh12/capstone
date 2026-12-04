@@ -113,3 +113,13 @@ If BLOCK:
 If ALLOW:
 
     discard candidate rule
+
+Deployment to pfSense (both the TCP command gateway and the sniffer runner):
+
+    PfSenseDeployer.deploy(rules) -> active managed rules
+        merge into "# BEGIN/END CAPSTONE MANAGED" block of custom.rules
+        snort -T (restore backup and do not reload on failure)
+        SIGHUP the inline Snort instance
+
+    python3 run_automated_response.py --deploy-pfsense      # Modbus sniffer path
+    python3 uart_twin_gateway.py --listen 0.0.0.0:5021 --deploy-pfsense

@@ -13,6 +13,11 @@ def main() -> None:
     )
     parser.add_argument("--baudrate", type=int, default=9600)
     parser.add_argument("--timeout", type=float, default=1.0)
+    parser.add_argument(
+        "--reset-on-open",
+        action="store_true",
+        help="Allow USB DTR to reset the Nano when opening the port (may affect pump output)",
+    )
     parser.add_argument("action", choices=("status", "remote-on", "remote-off", "pump-on", "pump-off"))
     parser.add_argument(
         "--enable-actuation",
@@ -25,6 +30,7 @@ def main() -> None:
         args.baudrate,
         args.timeout,
         enable_actuation=args.enable_actuation,
+        reset_on_open=args.reset_on_open,
     )
 
     if args.action == "status":

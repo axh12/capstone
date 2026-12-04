@@ -45,12 +45,14 @@ class ArduinoSerialStage1Connector:
     _PUMP = re.compile(r"Pump(?: command)?:\s*(ON|OFF)", re.I)
 
     def __init__(self, port: str, baudrate: int = 9600, timeout: float = 0.5,
-                 *, enable_actuation: bool = False, startup_wait: float = 3.0):
+                 *, enable_actuation: bool = False, startup_wait: float = 3.0,
+                 reset_on_open: bool = False):
         self.port = port
         self.baudrate = int(baudrate)
         self.timeout = float(timeout)
         self.enable_actuation = bool(enable_actuation)
         self.startup_wait = max(0.0, float(startup_wait))
+        self.reset_on_open = bool(reset_on_open)
         self._connection = None
 
     def _serial(self):
@@ -64,7 +66,8 @@ class ArduinoSerialStage1Connector:
         connection = serial.Serial(port=None, baudrate=self.baudrate,
                                    timeout=self.timeout, dsrdtr=False,
                                    rtscts=False)
-        connection.dtr = False
+        if not self.reset_on_open:
+            connection.dtr = False
         connection.rts = False
         connection.port = self.port
         connection.open()
@@ -72,6 +75,33 @@ class ArduinoSerialStage1Connector:
 
     @classmethod
     def _parse_line(cls, line: str, state: Dict[str, Any]) -> None:
+        # Compact telemetry emitted by the currently uploaded Nano firmware:
+        # TEL,millis,flow_L_min,distance_cm,level_percent,pump_state
+        fields = [field.strip() for field in line.strip().split(",")]
+        if len(fields) >= 6 and fields[0].upper() == "TEL":
+            try:
+                flow = float(fields[2])
+                distance = float(fields[3])
+                level_percent = float(fields[4])
+            except ValueError:
+                return
+            pump = fields[5].upper()
+            state["FIT101"] = flow
+            if distance >= 0:
+                # Preserve the connector's existing LIT101=distance mapping.
+                state["LIT101"] = distance
+                state["distance_cm"] = distance
+            else:
+                state.pop("LIT101", None)
+                state.pop("distance_cm", None)
+            if level_percent >= 0:
+                state["level_pct"] = level_percent
+            else:
+                state.pop("level_pct", None)
+            if pump in {"ON", "OFF"}:
+                state["p101"] = 1 if pump == "ON" else 0
+            return
+
         if re.search(r"Distance:\s*NO ECHO", line, re.I):
             state.pop("LIT101", None)
         elif match := cls._DISTANCE.search(line):
@@ -90,19 +120,18 @@ class ArduinoSerialStage1Connector:
     def read_state(self) -> Dict[str, Any]:
         state: Dict[str, Any] = {}
         with self._serial() as connection:
-            # Opening an Uno-compatible serial port commonly toggles DTR and
-            # resets the board. Wait for setup() before requesting telemetry.
+            # Opening an Uno-compatible serial port can reset the board. Wait
+            # for startup, then consume its periodic telemetry stream. The
+            # supported firmware broadcasts state once per second, so a STATUS
+            # request is unnecessary and may not be implemented by older
+            # sketches.
             if self.startup_wait:
                 time.sleep(self.startup_wait)
-            if hasattr(connection, "reset_input_buffer"):
-                connection.reset_input_buffer()
-            connection.write(b"STATUS\n")
-            connection.flush()
             deadline = time.monotonic() + max(self.timeout, 3.0)
             while time.monotonic() < deadline:
-                raw = connection.readline()
+                raw = connection.read_until(b"\n", 512)  # bounded; readline() ignores timeout
                 if not raw:
-                    break
+                    continue
                 self._parse_line(raw.decode("utf-8", errors="replace"), state)
                 # Distance is optional when the ultrasonic sensor reports
                 # its -1/no-echo sentinel. Flow and pump status are still

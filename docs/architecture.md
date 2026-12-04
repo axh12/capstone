@@ -134,6 +134,21 @@ Command registers and state registers are separate. Only explicitly mapped,
 binary actuator commands are accepted. External attacker commands never use
 the normal Stage 1 command channel.
 
+TCP command path through pfSense (ADR-008, used for the demo):
+
+Kali --TCP:5021--> pfSense Snort (em0, inline) --> uart_twin_gateway.py --listen
+    --> Digital Twin --> AD || SEM --> Decision
+    ALLOW --> Main SCADA role: physical pump Arduino (USB serial, P101 only)
+    BLOCK --> Twin-only response; Rule Generator -> pfsense_deployer.py ->
+              Snort custom.rules (managed block), validated + reloaded;
+              repeats are dropped at pfSense
+
+UART command path (ADR-007, bench only; bypasses pfSense):
+
+Kali --UART--> uart_twin_gateway.py --> Digital Twin --> AD || SEM --> Decision
+    ALLOW --> Main SCADA role: physical pump Arduino (USB serial, P101 only)
+    BLOCK --> Twin-only response, serial IPS signature; never forwarded
+
 ---
 
 # 6. Physics Engine

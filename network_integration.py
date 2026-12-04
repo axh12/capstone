@@ -172,7 +172,8 @@ class NetworkSniffer:
                 protocol=protocol,
                 size=packet_size,
                 timestamp=timestamp,
-                raw_data=bytes(packet)
+                # IP packet, not the link-layer frame: SEM decodes it with IP(raw_data)
+                raw_data=bytes(ip_layer)
             )
             
             # Add to queue

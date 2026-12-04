@@ -90,6 +90,7 @@ class IntegrationOrchestrator:
         stage1_connector=None,
         stage1_sync_interval_seconds: Optional[float] = None,
         stage1_command_allowlist: Optional[Set[str]] = None,
+        rule_deployer=None,
     ):
         """
         Initialize the orchestrator.
@@ -104,6 +105,9 @@ class IntegrationOrchestrator:
             snort_blocking: Generate ``drop`` instead of ``alert`` rules
             snort_apply_command: Optional command to reload Snort; use {rules_file}
             stage1_command_allowlist: Twin actuator names accepted from Stage 1
+            rule_deployer: Optional object with ``deploy(rules)`` (e.g.
+                ``pfsense_deployer.PfSenseDeployer``). Rules generated for a
+                confirmed anomaly are deployed in the background.
         """
         self.detector_model_path = detector_model_path
         self.use_real_network = use_real_network
@@ -120,6 +124,9 @@ class IntegrationOrchestrator:
         self._last_stage1_commands: Optional[Dict[str, int]] = None
         self.state_manager = StateManager()
         self.decision_engine = DecisionEngine()
+        self.rule_deployer = rule_deployer
+        self._deploy_threads: List[threading.Thread] = []
+        self.deployment_history: List[Dict] = []
         self.snort_rule_manager = (
             SnortRuleManager(
                 rules_path=snort_rules_path,
@@ -217,6 +224,8 @@ class IntegrationOrchestrator:
         if self._stage1_thread:
             self._stage1_thread.join(timeout=2)
             self._stage1_thread = None
+        for thread in self._deploy_threads:
+            thread.join(timeout=30)
         
         logger.info("✓ Pipeline stopped")
     
@@ -258,6 +267,16 @@ class IntegrationOrchestrator:
         
         return results
     
+    def process_packet_batch(self, packets: List[PacketEvent]) -> Dict:
+        """Public entry point: run telemetry -> (AD || SEM) -> decision for one batch.
+
+        Used by front-ends that receive commands outside the packet sniffer
+        (for example the UART command gateway). The returned summary contains
+        ``decision`` (ALLOW/BLOCK); the latest detection is in
+        ``detection_history[-1]``.
+        """
+        return self._process_packet_batch(packets)
+
     def _process_packet_batch(self, packets: List[PacketEvent]) -> Dict:
         """
         Process a batch of packets.
@@ -468,6 +487,8 @@ class IntegrationOrchestrator:
                 snort_result = self.snort_rule_manager.export_signature(signature)
                 if snort_result['rules']:
                     logger.info("✓ Snort rules written to %s", snort_result['path'])
+                    if self.rule_deployer:
+                        self._deploy_rules_async(snort_result['rules'])
                 else:
                     logger.info("No command signature; no Snort rule generated")
             except Exception as exc:
@@ -487,6 +508,24 @@ class IntegrationOrchestrator:
             
             logger.info(f"✓ Applied {applied} firewall rules")
     
+    def _deploy_rules_async(self, rules: List[str]) -> None:
+        """Push rules for a confirmed anomaly to the IPS without blocking detection."""
+        thread = threading.Thread(target=self._deploy_rules, args=(list(rules),), daemon=True)
+        thread.start()
+        self._deploy_threads = [t for t in self._deploy_threads if t.is_alive()] + [thread]
+
+    def _deploy_rules(self, rules: List[str]) -> None:
+        record = {'timestamp': datetime.now().isoformat(), 'rules': rules}
+        try:
+            active = self.rule_deployer.deploy(rules)
+            record.update(status='deployed', active_rules=len(active))
+            logger.warning("✓ IPS: %d rule(s) deployed; %d Capstone rule(s) active",
+                           len(rules), len(active))
+        except Exception as exc:
+            record.update(status='failed', error=str(exc))
+            logger.error("✗ IPS rule deployment failed: %s", exc)
+        self.deployment_history.append(record)
+
     def _trigger_digital_twin_response(self, detection: AnomalyDetectionResult) -> None:
         """
         Trigger Digital Twin emergency response when anomaly detected.

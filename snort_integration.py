@@ -54,6 +54,35 @@ class SnortRuleManager:
             if 1 <= port <= 65535:
                 yield port
 
+    # Only these commands may become line-protocol rules; anything else would
+    # need escaping/review before it is placed in a Snort pcre.
+    LINE_COMMAND_PATTERNS = {
+        "PUMP ON": r"PUMP\s+ON",
+        "PUMP OFF": r"PUMP\s+OFF",
+    }
+
+    def _line_command_rule(self, command: Dict) -> Optional[str]:
+        text = str(command.get("command", "")).strip().upper()
+        text = " ".join(text.split())
+        pattern = self.LINE_COMMAND_PATTERNS.get(text)
+        try:
+            port = int(command.get("dst_port"))
+        except (TypeError, ValueError):
+            return None
+        if pattern is None or not 1 <= port <= 65535:
+            return None
+        identity = f"LINE_CMD_{text}_PORT{port}".encode()
+        sid = 1000000 + (int(hashlib.sha256(identity).hexdigest()[:8], 16) % 899999)
+        action = "drop" if self.blocking else "alert"
+        first_word = text.split()[0]
+        # content: fast-pattern prefilter; pcre: tolerate case/whitespace
+        # variations of the same command.
+        return (
+            f'{action} tcp any any -> any {port} (msg:"Capstone DT command {text}"; '
+            f'flow:to_server,established; content:"{first_word}"; nocase; '
+            f'pcre:"/{pattern}/i"; sid:{sid}; rev:1;)'
+        )
+
     def rules_from_signature(self, signature: Dict) -> List[str]:
         """Return Snort rules for concrete source/destination/port tuples.
 
@@ -86,6 +115,13 @@ class SnortRuleManager:
                 f'flow:to_server,established; content:"|{hex_payload}|"; offset:7; depth:5; '
                 f'sid:{sid}; rev:1;)'
             )
+        # Line-protocol commands (e.g. "PUMP ON" sent over TCP to the Digital
+        # Twin command gateway). Like the Modbus rules they match the command
+        # payload and destination port, never a source IP.
+        for command in signature.get("line_commands", []):
+            rule = self._line_command_rule(command)
+            if rule:
+                command_rules.append(rule)
         if command_rules:
             for rule in command_rules:
                 self._rules[rule] = rule
