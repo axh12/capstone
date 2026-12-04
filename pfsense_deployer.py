@@ -16,10 +16,11 @@ Lines outside the block are never touched. A deploy:
    last good rules;
 4. sends SIGHUP so the running Snort loads the new rules.
 
-Note: pfSense regenerates ``custom.rules`` from its saved configuration when
-Snort is restarted from the web UI or the package resyncs; rules added here
-are then lost and must be redeployed (or pasted into Services > Snort >
-WAN Rules > custom.rules to make them permanent).
+After a successful deploy the installed ``custom.rules`` is also saved into
+the instance's ``customrules`` field in ``/conf/config.xml`` (``write_config``),
+so the rules appear in the web UI (Services > Snort > WAN Rules >
+custom.rules) and survive Snort restarts/resyncs, which regenerate
+``custom.rules`` from the saved configuration.
 
 CLI (for checking/cleaning up during a demo)::
 
@@ -27,6 +28,7 @@ CLI (for checking/cleaning up during a demo)::
     python3 pfsense_deployer.py --alerts
     python3 pfsense_deployer.py --remove 1125968
     python3 pfsense_deployer.py --clear
+    python3 pfsense_deployer.py --sync-config
 """
 from __future__ import annotations
 
@@ -178,7 +180,45 @@ class PfSenseDeployer:
             output = self._ssh(f"sh -c {q(script)}", stdin=candidate)
             if "DEPLOYED" not in output:
                 raise RuntimeError(f"Unexpected pfSense deploy output: {output.strip()}")
+            # The running Snort now enforces the rules. Also store them in the
+            # pfSense configuration so the web UI shows them and a Snort
+            # restart/resync regenerates custom.rules with them.
+            try:
+                self._persist_to_config()
+                self.last_persist_error = None
+            except Exception as exc:
+                self.last_persist_error = str(exc)
+                LOG.warning("Rules active but not saved to pfSense config: %s", exc)
             return managed_rules(candidate)
+
+    last_persist_error: Optional[str] = None
+
+    def _persist_to_config(self) -> None:
+        """Copy the installed custom.rules into this instance's ``customrules``
+        field in /conf/config.xml (what Services > Snort > WAN Rules shows)."""
+        uuid = self.instance.split("_")[1]
+        if not uuid.isdigit():
+            raise ValueError(f"unexpected instance name {self.instance!r}")
+        php = (
+            '<?php\n'
+            'require_once("config.inc");\n'
+            f'$rules = file_get_contents({json.dumps(self.rules_path)});\n'
+            'if ($rules === false) { echo "NO_RULES_FILE"; exit(3); }\n'
+            '$found = false;\n'
+            'foreach (config_get_path("installedpackages/snortglobal/rule", []) as $i => $r) {\n'
+            f'  if (($r["uuid"] ?? "") === "{uuid}") {{\n'
+            '    config_set_path("installedpackages/snortglobal/rule/$i/customrules",'
+            ' base64_encode($rules));\n'
+            '    $found = true;\n'
+            '  }\n'
+            '}\n'
+            f'if (!$found) {{ echo "NO_INSTANCE"; exit(4); }}\n'
+            'write_config("Capstone: sync deployed Snort custom.rules");\n'
+            'echo "PERSISTED";\n'
+        )
+        output = self._ssh("php", stdin=php)
+        if "PERSISTED" not in output:
+            raise RuntimeError(f"config update failed: {output.strip()[-200:]}")
 
     def remove(self, sids: Iterable[int]) -> List[str]:
         """Remove managed rules with these sids, validate, reload. Returns the block."""
@@ -205,6 +245,9 @@ def main() -> int:
     action.add_argument("--remove", type=int, nargs="+", metavar="SID",
                         help="Remove the managed rule(s) with these sids (validates, reloads)")
     action.add_argument("--deploy", type=Path, help="Merge rules from this file and reload")
+    action.add_argument("--sync-config", action="store_true",
+                        help="Save the active custom.rules into the pfSense config "
+                             "(shows them in the web UI, survives Snort restarts)")
     args = parser.parse_args()
 
     deployer = PfSenseDeployer.from_config(args.config, args.instance)
@@ -218,6 +261,9 @@ def main() -> int:
     elif args.remove:
         block = deployer.remove(args.remove)
         print(f"Removed sid(s) {args.remove}; managed block now has {len(block)} rule(s)")
+    elif args.sync_config:
+        deployer._persist_to_config()
+        print("custom.rules saved to pfSense config (Services > Snort > WAN Rules > custom.rules)")
     elif args.clear:
         deployer.deploy([], replace=True)
         print("Managed block cleared; Snort reloaded")

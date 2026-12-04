@@ -25,14 +25,24 @@ For every received command:
    payload/port Snort drop rule, which ``--deploy-pfsense`` installs on the
    pfSense inline Snort (validated with ``snort -T``, then reloaded).
 
-Only ``PUMP ON`` / ``PUMP OFF`` (P101) are accepted. Detection failures fail
-closed, except that ``PUMP OFF`` is still forwarded because stopping the pump
-is the safe state. An anomalous ``PUMP OFF`` is blocked like any other anomaly.
+Accepted commands: ``PUMP ON``, ``PUMP ON <seconds>`` (timed run, 1..3600 s),
+``PUMP OFF`` and ``STATUS`` (answered from the Digital Twin, never forwarded).
+Detection failures fail closed, except that ``PUMP OFF`` is still forwarded
+because stopping the pump is the safe state. An anomalous ``PUMP OFF`` is
+blocked like any other anomaly.
+
+Process safety (ADR-009): the Twin's lab-tank model, synchronised read-only
+from the real tank, predicts each pump command's peak level. The process-
+safety check flags a predicted overfill; the final verdict is ML anomaly OR
+safety violation. A blocked overfill runs only in the Twin, which keeps its
+simulated (overflowing) state for a hold period instead of resyncing.
 """
 from __future__ import annotations
 
 import argparse
 import logging
+import re
+import time
 import threading
 from collections import deque
 from dataclasses import dataclass
@@ -55,20 +65,48 @@ CLIENT_ID = "kali-uart"
 TWIN_ID = "digital-twin-uart"
 
 
-def normalize_command(raw: bytes) -> Optional[str]:
-    """Return the allowlisted command for a raw line, or None."""
+MAX_RUN_SECONDS = 3600
+_TIMED_PUMP_ON = re.compile(r"PUMP ON (\d{1,5})")
+
+
+@dataclass(frozen=True)
+class ParsedCommand:
+    base: str                      # "PUMP ON", "PUMP OFF" or "STATUS"
+    duration_s: Optional[int] = None
+
+    @property
+    def text(self) -> str:
+        return f"{self.base} {self.duration_s}" if self.duration_s else self.base
+
+
+def parse_command(raw: bytes) -> Optional[ParsedCommand]:
+    """Parse an allowlisted command line, or return None."""
     text = raw.decode("ascii", errors="replace").strip().upper()
     text = " ".join(text.split())
-    return text if text in COMMANDS else None
+    if text in COMMANDS or text == "STATUS":
+        return ParsedCommand(text)
+    match = _TIMED_PUMP_ON.fullmatch(text)
+    if match and 1 <= int(match.group(1)) <= MAX_RUN_SECONDS:
+        return ParsedCommand("PUMP ON", int(match.group(1)))
+    return None
+
+
+def normalize_command(raw: bytes) -> Optional[str]:
+    """Return the canonical text of an allowlisted command, or None."""
+    parsed = parse_command(raw)
+    return parsed.text if parsed else None
 
 
 class Forwarder(Protocol):
     def send(self, command: str) -> str: ...
+    def status(self) -> Optional[Dict]: ...
     def close(self) -> None: ...
 
 
 class ArduinoForwarder:
     """Main SCADA adapter: the physical pump's Arduino over USB serial."""
+
+    reads_physical = True  # status() reads the real tank
 
     def __init__(self, port: str, baudrate: int, startup_wait: float,
                  reset_on_open: bool = True):
@@ -79,6 +117,10 @@ class ArduinoForwarder:
     def send(self, command: str) -> str:
         return self._arduino.command(command)
 
+    def status(self) -> Optional[Dict]:
+        """Read-only physical reading (Physical Stage 1 -> Twin sync)."""
+        return self._arduino.status()
+
     def close(self) -> None:
         self._arduino.close()  # sends PUMP OFF before closing
 
@@ -86,12 +128,17 @@ class ArduinoForwarder:
 class DryRunForwarder:
     """Stand-in for Main SCADA when no Arduino should be driven."""
 
+    reads_physical = False
+
     def __init__(self) -> None:
         self.sent: List[str] = []
 
     def send(self, command: str) -> str:
         self.sent.append(command)
         return "DRY-RUN: " + TWIN_ACKS[command]
+
+    def status(self) -> Optional[Dict]:
+        return None  # no physical plant to read
 
     def close(self) -> None:
         return None
@@ -125,24 +172,41 @@ class GatewayResult:
     # True only when Anomaly Detection confirmed an anomaly. A fail-closed
     # BLOCK (detection error) must not activate a rule (ADR-005).
     anomaly_confirmed: bool = False
+    safety: Optional[object] = None   # process_safety.SafetyVerdict
+    ml_anomaly: Optional[bool] = None  # the ML detector's own verdict
 
 
 class UartTwinGateway:
-    """Run one serial command through the Twin, detection and enforcement."""
+    """Run one command through the Twin, detection and enforcement."""
 
     def __init__(self, orchestrator, forwarder: Forwarder, window_seconds: float = 5.0,
-                 on_block: Optional[Callable[[str, ClientInfo], None]] = None):
+                 on_block: Optional[Callable[[str, ClientInfo], None]] = None,
+                 lab_tank=None, safety_monitor=None, twin_hold_s: float = 300.0,
+                 clock: Callable[[], float] = time.monotonic,
+                 timer_factory: Callable[..., threading.Timer] = threading.Timer):
         if orchestrator.digital_twin is None:
             raise RuntimeError("Digital Twin (Physics Engine) is required")
         self.orchestrator = orchestrator
         self.forwarder = forwarder
         self.window = timedelta(seconds=window_seconds)
         self._frames: Deque[Tuple[datetime, int, ClientInfo]] = deque()
-        # Called after a BLOCK decision, e.g. to generate/deploy a Snort rule.
+        # Called after a confirmed anomaly, e.g. to generate/deploy a Snort rule.
         self.on_block = on_block
-        self.blocked_signatures: set[str] = set()
+        # Local IPS fallback signatures: (base command, minimum duration or None).
+        self.blocked_signatures: set[Tuple[str, Optional[int]]] = set()
         self._lock = threading.Lock()
+        # Process safety (ADR-009). Both optional: without them the gateway
+        # behaves exactly as before (ML verdict only).
+        self.lab_tank = lab_tank
+        self.safety_monitor = safety_monitor
+        self.twin_hold_s = twin_hold_s
+        self.clock = clock
+        self._diverged_until = 0.0  # Twin keeps simulated state until then
+        self._timer_factory = timer_factory
+        self._auto_off = None
+        self._auto_off_generation = 0
 
+    # -- telemetry window ---------------------------------------------------
     def _frame_window(self, now: datetime, size: int, client: ClientInfo) -> List[PacketEvent]:
         """Frames received in the last window, as telemetry packet events."""
         self._frames.append((now, size, client))
@@ -155,14 +219,87 @@ class UartTwinGateway:
             for stamp, frame_size, c in self._frames
         ]
 
-    def _apply_to_twin(self, command: str) -> Dict:
+    # -- Digital Twin -------------------------------------------------------
+    @property
+    def twin_diverged(self) -> bool:
+        return self.clock() < self._diverged_until
+
+    def _read_physical(self) -> Optional[float]:
+        """Read-only physical tank reading; syncs the Twin unless it diverged.
+
+        Returns the measured distance (cm) or None when unavailable.
+        """
+        if self.lab_tank is None:
+            return None
+        reader = getattr(self.forwarder, "status", None)
+        if reader is None:
+            return None
+        try:
+            reading = reader()
+        except Exception as exc:
+            LOG.warning("Physical status read failed: %s", exc)
+            return None
+        if not reading or reading.get("LIT101") is None:
+            return None
+        distance = float(reading["LIT101"])
+        if not self.twin_diverged:
+            pump = reading.get("p101")
+            self.lab_tank.sync_from_physical(distance, None if pump is None else bool(pump))
+        return distance
+
+    def _apply_to_twin(self, parsed: ParsedCommand) -> Dict:
         twin = self.orchestrator.digital_twin
-        twin.apply_actions({"p101": COMMANDS[command]})
+        twin.apply_actions({"p101": COMMANDS[parsed.base]})
         state = twin.step()
         state["p101"] = twin.state.p101
+        if self.lab_tank is not None:
+            self.lab_tank.apply_pump(parsed.base == "PUMP ON", parsed.duration_s)
+            state.update(self.lab_tank.snapshot())
         self.orchestrator.state_manager.transition(state)
         return state
 
+    def _safety_check(self, parsed: ParsedCommand, physical_distance: Optional[float]):
+        if self.safety_monitor is None or self.lab_tank is None or parsed.base != "PUMP ON":
+            return None
+        prediction = self.lab_tank.predict(parsed.duration_s, start_distance_cm=physical_distance)
+        return self.safety_monitor.evaluate(prediction)
+
+    # -- Main SCADA ---------------------------------------------------------
+    def _cancel_auto_off(self) -> None:
+        self._auto_off_generation += 1
+        if self._auto_off is not None:
+            self._auto_off.cancel()
+            self._auto_off = None
+
+    def _forward(self, parsed: ParsedCommand) -> str:
+        self._cancel_auto_off()
+        reply = self.forwarder.send(parsed.base)
+        if parsed.duration_s and "ACK" in reply:
+            generation = self._auto_off_generation
+            timer = self._timer_factory(parsed.duration_s, self._auto_stop, args=(generation,))
+            timer.daemon = True
+            self._auto_off = timer
+            timer.start()
+        return reply
+
+    def _auto_stop(self, generation: int) -> None:
+        """End of an approved timed run: stop the real pump."""
+        with self._lock:
+            if generation != self._auto_off_generation:
+                return  # superseded by a newer command
+            self._auto_off = None
+            try:
+                reply = self.forwarder.send("PUMP OFF")
+            except Exception as exc:
+                reply = f"FAILED ({exc})"
+        print(f"{datetime.now():%H:%M:%S} | timed run finished -> Main SCADA PUMP OFF: {reply}",
+              flush=True)
+
+    def close(self) -> None:
+        with self._lock:
+            self._cancel_auto_off()
+
+    # -- pipeline -----------------------------------------------------------
     def handle(self, raw: bytes, client: ClientInfo = UART_CLIENT) -> GatewayResult:
         with self._lock:
             result = self._handle(raw, client)
@@ -174,51 +311,113 @@ class UartTwinGateway:
                 LOG.exception("Block hook failed (rule generation/deployment)")
         return result
 
+    @staticmethod
+    def _signature_key(parsed: ParsedCommand) -> Tuple[str, Optional[int]]:
+        return parsed.base, parsed.duration_s
+
+    def _matches_blocked(self, parsed: ParsedCommand) -> bool:
+        for base, minimum in self.blocked_signatures:
+            if base != parsed.base:
+                continue
+            if minimum is None and parsed.duration_s is None:
+                return True
+            if minimum is not None and parsed.duration_s is not None \
+                    and parsed.duration_s >= minimum:
+                return True
+        return False
+
+    def _status(self) -> GatewayResult:
+        if self.lab_tank is None:
+            return GatewayResult("STATUS", "INVALID", "ERROR: UNKNOWN COMMAND", False,
+                                 reason="no Twin tank model")
+        self._read_physical()
+        reply = "\r\n".join(self.lab_tank.status_lines())
+        source = "Twin (diverged: simulated state)" if self.twin_diverged else "Twin (synced)"
+        return GatewayResult("STATUS", "STATUS", reply, False,
+                             twin_state=self.lab_tank.snapshot(), reason=source)
+
     def _handle(self, raw: bytes, client: ClientInfo) -> GatewayResult:
-        command = normalize_command(raw)
-        if command is None:
+        parsed = parse_command(raw)
+        if parsed is None:
             return GatewayResult(None, "INVALID", "ERROR: UNKNOWN COMMAND", False,
                                  reason="not an allowlisted command")
+        if parsed.base == "STATUS":
+            return self._status()
+        command = parsed.text
 
         # Local IPS fallback: signatures from confirmed anomalies drop before
         # the Twin. On the TCP path pfSense/Snort should already have dropped
         # these, so reaching here means the pfSense rule is not active.
-        if command in self.blocked_signatures:
+        if self._matches_blocked(parsed):
             where = ("pfSense rule not active yet; dropped by local fallback"
                      if client.protocol == "tcp" else
                      "matched IPS signature from earlier anomaly")
             return GatewayResult(command, "DROP", None, False, reason=where)
 
-        twin_state = self._apply_to_twin(command)
+        # Physical -> Twin (read only), then predict the command's effect
+        # before it is applied anywhere.
+        physical_distance = self._read_physical()
+        if (physical_distance is None and parsed.base == "PUMP ON"
+                and self.safety_monitor is not None
+                and getattr(self.forwarder, "reads_physical", False)):
+            # Without a real level the overfill prediction would rest on a
+            # guess. Fail closed (Twin only); not a confirmed anomaly, so no
+            # rule is generated. PUMP OFF is unaffected.
+            twin_state = self._apply_to_twin(parsed)
+            self._diverge(parsed)
+            return GatewayResult(command, "BLOCK", TWIN_ACKS[parsed.base], False,
+                                 twin_state=twin_state,
+                                 reason="no real tank level (sensor NO ECHO / read failed); "
+                                        "process safety cannot be checked, failed closed")
+        safety = self._safety_check(parsed, physical_distance)
+
+        twin_state = self._apply_to_twin(parsed)
         packets = self._frame_window(datetime.now(), len(raw), client)
+        violation = bool(safety is not None and safety.violation)
         try:
             summary = self.orchestrator.process_packet_batch(packets)
             detection = self.orchestrator.detection_history[-1]
-            decision = summary["decision"]
+            ml_anomaly = summary["decision"] != "ALLOW"
             score = float(detection.ensemble_score)
             threshold = float(self.orchestrator.anomaly_detector.threshold)
         except Exception as exc:
             LOG.exception("Detection pipeline failed")
-            if command == "PUMP OFF":
-                reply = self.forwarder.send(command)
-                return GatewayResult(command, "SAFE_STOP", reply, True,
-                                     main_scada_reply=reply, twin_state=twin_state,
-                                     reason=f"detection error ({exc}); stop forwarded")
-            return GatewayResult(command, "BLOCK", TWIN_ACKS[command], False,
-                                 twin_state=twin_state,
-                                 reason=f"detection error ({exc}); failed closed")
+            if not violation:
+                if parsed.base == "PUMP OFF":
+                    reply = self._forward(parsed)
+                    return GatewayResult(command, "SAFE_STOP", reply, True,
+                                         main_scada_reply=reply, twin_state=twin_state,
+                                         reason=f"detection error ({exc}); stop forwarded")
+                self._diverge(parsed)
+                return GatewayResult(command, "BLOCK", TWIN_ACKS[parsed.base], False,
+                                     twin_state=twin_state, safety=safety,
+                                     reason=f"detection error ({exc}); failed closed")
+            # The deterministic safety check alone confirms this anomaly.
+            ml_anomaly, score, threshold = False, None, None
 
-        if decision == "ALLOW":
-            reply = self.forwarder.send(command)
+        from decision_engine import Decision, DecisionEngine
+        verdict = DecisionEngine.combine(ml_anomaly, safety)
+        if verdict.decision == Decision.ALLOW:
+            reply = self._forward(parsed)
             return GatewayResult(command, "ALLOW", reply, True, score, threshold,
-                                 main_scada_reply=reply, twin_state=twin_state,
-                                 reason="normal; forwarded to Main SCADA")
+                                 main_scada_reply=reply, twin_state=twin_state, safety=safety,
+                                 reason="normal; forwarded to Main SCADA",
+                                 ml_anomaly=ml_anomaly)
 
-        self.blocked_signatures.add(command)
-        return GatewayResult(command, "BLOCK", TWIN_ACKS[command], False, score, threshold,
-                             twin_state=twin_state,
-                             reason="anomaly; handled by Twin only, signature added to IPS",
-                             anomaly_confirmed=True)
+        self.blocked_signatures.add(self._signature_key(parsed))
+        self._diverge(parsed)
+        return GatewayResult(command, "BLOCK", TWIN_ACKS[parsed.base], False, score, threshold,
+                             twin_state=twin_state, safety=safety,
+                             reason=f"{verdict.reason}; handled by Twin only, "
+                                    f"signature added to IPS",
+                             anomaly_confirmed=True, ml_anomaly=ml_anomaly)
+
+    def _diverge(self, parsed: ParsedCommand) -> None:
+        """The Twin now holds state the real plant does not: stop resyncing."""
+        if self.lab_tank is None:
+            return
+        run = parsed.duration_s or self.lab_tank.params.default_horizon_s
+        self._diverged_until = max(self._diverged_until, self.clock() + run + self.twin_hold_s)
 
 
 def format_result(result: GatewayResult) -> str:
@@ -226,12 +425,29 @@ def format_result(result: GatewayResult) -> str:
     client = result.client
     origin = "UART" if client.protocol == "uart" else f"TCP {client.src_ip}:{client.src_port}"
     parts = [stamp, f"{origin} {result.command or 'INVALID'}"]
-    if result.twin_state:
-        parts.append(f"Twin p101={result.twin_state.get('p101')} "
-                     f"LIT101={result.twin_state.get('LIT101')} "
-                     f"FIT101={result.twin_state.get('FIT101')}")
+    if result.decision == "STATUS":
+        state = result.twin_state or {}
+        return " | ".join(parts + [
+            f"Twin tank {state.get('tank_level_pct')}% ({state.get('tank_distance_cm')} cm) "
+            f"pump={'ON' if state.get('tank_pump_on') else 'OFF'}",
+            f"answered from {result.reason}"])
+    state = result.twin_state or {}
+    if "tank_level_pct" in state:
+        overflow = " OVERFLOW" if state.get("tank_overflow") else ""
+        parts.append(f"Twin tank {state['tank_level_pct']}% ({state['tank_distance_cm']} cm) "
+                     f"pump={'ON' if state.get('tank_pump_on') else 'OFF'}{overflow}")
+    elif state:
+        parts.append(f"Twin p101={state.get('p101')} "
+                     f"LIT101={state.get('LIT101')} "
+                     f"FIT101={state.get('FIT101')}")
+    if result.safety is not None and result.safety.predicted_peak_level_pct is not None:
+        flag = "VIOLATION" if result.safety.violation else "ok"
+        parts.append(f"Safety peak {result.safety.predicted_peak_level_pct:.0f}%/"
+                     f"HH {result.safety.hh_limit_pct:.0f}% {flag}")
     if result.score is not None:
-        verdict = "ANOMALY" if result.decision == "BLOCK" else "NORMAL"
+        ml_flag = result.ml_anomaly if result.ml_anomaly is not None \
+            else result.decision == "BLOCK"
+        verdict = "ANOMALY" if ml_flag else "NORMAL"
         parts.append(f"AD {verdict} score={result.score:.3f} thr={result.threshold:.3f}")
     parts.append(result.decision)
     if result.forwarded:
@@ -257,7 +473,15 @@ class SnortRuleEnforcer:
             print(f"      (no Snort rule: {client.protocol.upper()} traffic never passes "
                   f"through pfSense)", flush=True)
             return
-        signature = {"line_commands": [{"command": command, "dst_port": client.dst_port}]}
+        parsed = parse_command(command.encode("ascii", errors="replace"))
+        if parsed is None:
+            return
+        # SEM signature: the command, its run duration (if any) and the
+        # destination port. Never the source IP.
+        entry = {"command": parsed.base, "dst_port": client.dst_port}
+        if parsed.duration_s:
+            entry["duration_s"] = parsed.duration_s
+        signature = {"line_commands": [entry]}
         result = self.rule_manager.export_signature(signature)
         for rule in result["rules"]:
             print(f"      Snort rule generated -> {result['path']}\n        {rule}", flush=True)
@@ -272,6 +496,10 @@ class SnortRuleEnforcer:
             print(f"      pfSense: rule deployed to {self.deployer.host}:"
                   f"{self.deployer.rules_path}, Snort validated + reloaded "
                   f"({len(block)} Capstone rule(s) active)", flush=True)
+            persist_error = getattr(self.deployer, "last_persist_error", None)
+            print("      pfSense: saved to config (visible in web UI)" if not persist_error
+                  else f"      pfSense: active, but NOT saved to config: {persist_error}",
+                  flush=True)
         except Exception as exc:
             print(f"      pfSense deploy FAILED: {exc}", flush=True)
 
@@ -379,6 +607,28 @@ def main() -> int:
     parser.add_argument("--pfsense-config", default="pfsense-deployment.json")
     parser.add_argument("--pfsense-instance", default="snort_23719_em0")
     parser.add_argument("--window-seconds", type=float, default=5.0)
+    tank = parser.add_argument_group("lab tank model + process safety (ADR-009)")
+    tank.add_argument("--tank-full-cm", type=float, default=2.0,
+                      help="Sensor distance at the 'full' line (firmware FULL_DISTANCE)")
+    tank.add_argument("--tank-empty-cm", type=float, default=8.0,
+                      help="Sensor distance at the 'empty' line (firmware EMPTY_DISTANCE)")
+    tank.add_argument("--tank-rim-cm", type=float, default=1.0,
+                      help="Sensor distance where water spills over the rim")
+    tank.add_argument("--tank-fill-rate", type=float, default=0.1,
+                      help="Level rise in cm/s while the pump runs (calibrate on the real tank)")
+    tank.add_argument("--tank-drain-rate", type=float, default=0.0,
+                      help="Level fall in cm/s while the pump is off")
+    tank.add_argument("--tank-flow", type=float, default=7.0,
+                      help="Flow (L/min) the Twin reports while the pump runs")
+    tank.add_argument("--tank-horizon", type=float, default=10.0,
+                      help="Seconds assumed for an open-ended PUMP ON in the safety check")
+    tank.add_argument("--hh-level", type=float, default=100.0,
+                      help="High-high level limit in %% for the process-safety check")
+    tank.add_argument("--twin-hold", type=float, default=300.0,
+                      help="Seconds the Twin keeps a blocked (simulated) state before "
+                           "resyncing from the real tank")
+    tank.add_argument("--no-process-safety", action="store_true",
+                      help="Disable the process-safety check (ML verdict only)")
     args = parser.parse_args()
     if args.deploy_pfsense and not args.listen:
         parser.error("--deploy-pfsense needs --listen: serial traffic never crosses pfSense")
@@ -426,7 +676,29 @@ def main() -> int:
                                      args.arduino_startup_wait,
                                      reset_on_open=not args.no_arduino_reset)
         print("      Arduino replied; remote mode enabled", flush=True)
-    gateway = UartTwinGateway(orchestrator, forwarder, args.window_seconds, on_block=enforcer)
+    from lab_tank import LabTankModel, LabTankParams  # Digital Twin/ (path set by orchestrator)
+    from process_safety import ProcessSafetyMonitor
+    tank_params = LabTankParams(
+        full_distance_cm=args.tank_full_cm, empty_distance_cm=args.tank_empty_cm,
+        rim_distance_cm=args.tank_rim_cm, fill_rate_cm_per_s=args.tank_fill_rate,
+        drain_rate_cm_per_s=args.tank_drain_rate, flow_l_min=args.tank_flow,
+        default_horizon_s=args.tank_horizon)
+    lab_tank = LabTankModel(tank_params)
+    safety = None if args.no_process_safety else ProcessSafetyMonitor(args.hh_level)
+    gateway = UartTwinGateway(orchestrator, forwarder, args.window_seconds, on_block=enforcer,
+                              lab_tank=lab_tank, safety_monitor=safety,
+                              twin_hold_s=args.twin_hold)
+    initial = gateway._read_physical()
+    full_run = (tank_params.empty_distance_cm - tank_params.full_distance_cm) \
+        / tank_params.fill_rate_cm_per_s
+    print(f"      Twin tank: {lab_tank.snapshot()['tank_level_pct']}% "
+          f"({'synced from real tank' if initial is not None else 'no physical reading; '
+             'starts empty'}); empty->full {full_run:.0f}s at {tank_params.fill_rate_cm_per_s} cm/s; "
+          f"process safety {'OFF' if safety is None else f'HH {args.hh_level:.0f}%'}",
+          flush=True)
+    if initial is None and getattr(forwarder, "reads_physical", False):
+        print("      WARNING: Arduino reports no tank level (Distance: NO ECHO). PUMP ON is "
+              "refused (fail closed) until the ultrasonic sensor gives readings.", flush=True)
     target = "DRY-RUN (no Arduino)" if args.dry_run_arduino else args.arduino_port
 
     if tcp_bind:
@@ -447,6 +719,7 @@ def main() -> int:
             server.server_close()
             for thread in enforcer.threads:
                 thread.join(timeout=30)
+            gateway.close()
             forwarder.close()
         return 0
 
@@ -455,6 +728,7 @@ def main() -> int:
     try:
         link = serial.serial_for_url(kali_port, baudrate=args.kali_baudrate, timeout=0.5)
     except Exception:
+        gateway.close()
         forwarder.close()
         raise
     print(f"UART gateway ready: Kali on {kali_port} -> Digital Twin -> AD/SEM -> "
@@ -467,6 +741,7 @@ def main() -> int:
     finally:
         stop.set()
         link.close()
+        gateway.close()
         forwarder.close()
     return 0
 

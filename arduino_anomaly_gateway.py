@@ -40,7 +40,7 @@ class PersistentArduino:
 
         self._lock = threading.Lock()
         self._serial = serial.Serial(
-            port=None, baudrate=baudrate, timeout=0.2,
+            port=None, baudrate=baudrate, timeout=0.2, write_timeout=2.0,
             dsrdtr=False, rtscts=False,
         )
         # reset_on_open lets DTR reset the Nano once when the port opens; the
@@ -62,10 +62,25 @@ class PersistentArduino:
     # noise around a reset) that were glued onto our command.
     _GARBLED_REPLIES = ("ERROR: COMMAND TOO LONG", "ERROR: UNKNOWN COMMAND")
 
+    def _write(self, data: bytes) -> None:
+        """Write with a bounded wait; a broken USB link must not hang forever."""
+        import serial
+        try:
+            self._serial.write(data)
+            # flush() = tcdrain(), which has no timeout of its own.
+            deadline = time.monotonic() + 2.0
+            while self._serial.out_waiting and time.monotonic() < deadline:
+                time.sleep(0.01)
+            if self._serial.out_waiting:
+                raise serial.SerialTimeoutException("output not draining")
+        except serial.SerialTimeoutException as exc:
+            raise RuntimeError(
+                "Serial write timed out: the Arduino/USB link is not accepting data "
+                "(replug the Arduino; check USB passthrough and power)") from exc
+
     def _resync(self) -> None:
         """Terminate any partial line in the firmware's buffer and drop replies."""
-        self._serial.write(b"\n")
-        self._serial.flush()
+        self._write(b"\n")
         time.sleep(0.3)
         self._serial.reset_input_buffer()
 
@@ -79,11 +94,11 @@ class PersistentArduino:
         return reply
 
     def _send_and_wait(self, command: str, timeout: float = 3.0) -> str:
-        self._serial.write((command + "\n").encode("ascii"))
-        self._serial.flush()
+        self._write((command + "\n").encode("ascii"))
         deadline = time.monotonic() + timeout
         received = 0
         nul_bytes = 0
+        text_bytes = 0
         while time.monotonic() < deadline:
             # read_until honours the port timeout and the size cap; pyserial's
             # inherited readline() does not, so a stream without newlines
@@ -92,6 +107,7 @@ class PersistentArduino:
             received += len(raw)
             nul_bytes += raw.count(0)
             line = raw.decode("utf-8", errors="replace").strip("\x00 \t\r\n")
+            text_bytes += len(line)
             if line.startswith(("ACK:", "ERROR:")):
                 return line
         if received and nul_bytes * 2 > received:
@@ -100,11 +116,36 @@ class PersistentArduino:
                 f"instead of Arduino text: check the USB passthrough, cable, baud rate "
                 f"and Arduino power"
             )
+        if received > 64 and text_bytes == 0:
+            raise RuntimeError(
+                f"Serial link returns only blank/control bytes ({received} bytes, no text): "
+                f"USB passthrough fault or the Arduino is rebooting (check 5V/GND wiring "
+                f"for shorts), then replug the Arduino")
         raise TimeoutError(f"No Arduino acknowledgement for {command}")
 
     def command(self, command: str) -> str:
         with self._lock:
             return self._command_with_resync(command)
+
+    def status(self, timeout: float = 3.0) -> dict:
+        """Read-only STATUS query. Returns parsed fields, e.g.
+        ``{"LIT101": 6.0, "FIT101": 0.0, "p101": 0}`` (``LIT101`` = distance cm;
+        absent when there is no fresh echo or the value is cached)."""
+        from physical_stage1 import ArduinoSerialStage1Connector
+        state: dict = {}
+        with self._lock:
+            self._resync()
+            self._write(b"STATUS\n")
+            deadline = time.monotonic() + timeout
+            while time.monotonic() < deadline:
+                raw = self._serial.read_until(b"\n", 256)
+                line = raw.decode("utf-8", errors="replace").strip("\x00 \t\r\n")
+                if not line:
+                    continue
+                ArduinoSerialStage1Connector._parse_line(line, state)
+                if line.lower().startswith("pump command:"):
+                    return state
+        raise TimeoutError("No STATUS reply from Arduino")
 
     def close(self) -> None:
         serial_conn = getattr(self, "_serial", None)

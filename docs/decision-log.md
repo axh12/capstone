@@ -110,9 +110,13 @@ The gateway keeps an in-process fallback signature so a repeat that reaches
 it is still dropped; on the TCP path that is logged as "pfSense rule not
 active yet". The UART mode is kept for bench tests only.
 
-Caveat: pfSense regenerates custom.rules from its saved configuration when
-Snort is restarted from the web UI; deployed rules must then be redeployed or
-saved in the web UI.
+pfSense regenerates custom.rules from its saved configuration when Snort is
+restarted from the web UI. After each successful deploy the deployer therefore
+also saves the installed custom.rules into the instance's `customrules` field
+in /conf/config.xml (`write_config`, which keeps pfSense's own config backup),
+so deployed rules appear under Services > Snort > WAN Rules > custom.rules and
+survive restarts. A failure there is reported but does not undo the active
+rules.
 
 Addendum (2026-12-04): the network sniffer pipeline (`run_automated_response.py
 --deploy-pfsense`) uses the same deployer. `IntegrationOrchestrator` takes a
@@ -120,3 +124,47 @@ Addendum (2026-12-04): the network sniffer pipeline (`run_automated_response.py
 only) are deployed in a background thread, and each attempt is recorded in
 `deployment_history`. Normal traffic and signatures without a command produce
 no rule and no deployment.
+
+## ADR-009: Twin-based process-safety check alongside the ML detector (overfill)
+
+Status: Accepted (2026-12-04)
+
+Context: the trained detector's 20 features (7 SWaT stage 3–5 sensors + 13
+network features) contain neither the Stage 1 tank level nor the pump state;
+the runtime fills the sensor features with baseline values. Every pump
+command therefore scores the same (≈0.376 vs threshold ≈0.992) and the model
+cannot recognise a command that would overfill the tank. Changing the feature
+schema would require retraining and was rejected for now.
+
+Decision:
+
+* The Digital Twin gains a deterministic lab-tank model
+  (`Digital Twin/lab_tank.py`) calibrated to the physical tank: HC-SR04
+  distance, firmware FULL/EMPTY distances (2/8 cm), rim, fill rate (cm/s).
+  It is synchronised read-only from the Arduino (`STATUS`) before each
+  command, and predicts a pump command's peak level on a copy of the state.
+* A deterministic process-safety check (`process_safety.py`, detection
+  layer) flags a command whose predicted peak level exceeds the HH limit
+  (default 100 %) or reaches the rim.
+* Final verdict (`DecisionEngine.combine`): anomaly = ML anomaly OR
+  process-safety violation. The ML model and its 20-feature schema are
+  unchanged. The LLM takes no part in the decision.
+* The command gateway accepts `PUMP ON <seconds>` (1–3600). An approved timed
+  run is forwarded as `PUMP ON` and the gateway sends `PUMP OFF` when it ends.
+  A blocked run is applied to the Twin only; the Twin keeps its simulated
+  state (e.g. overflowing) for a hold period (default 300 s) instead of
+  resyncing, and `STATUS` is answered from the Twin, so the attacker sees the
+  simulated effect while the real tank is untouched.
+* SEM signature for a timed command: `{command, duration_s, dst_port}`. The
+  Rule Generator turns it into a rule matching that command with a duration
+  greater than or equal to the blocked one (e.g. `PUMP ON >= 60s`), never a
+  source IP. The plain `PUMP ON` rule no longer matches timed commands.
+
+Consequences: an overfill is detected from the process consequence, not from
+traffic statistics, so it is detected regardless of ML score. The safety
+check is state-dependent (the same `PUMP ON 30` is normal on an empty tank
+and an anomaly on a nearly full one), whereas the generated rule is
+state-independent (it blocks that run length or longer from then on). The
+fill rate must be calibrated on the real tank (`--tank-fill-rate`). The
+firmware's own full-tank interlock remains the last line of defence on the
+physical plant.

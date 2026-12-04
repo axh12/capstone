@@ -102,6 +102,18 @@ Possible decisions:
     ALLOW
     BLOCK
 
+Command gateway (ADR-009):
+
+    LabTankModel.predict(duration_s, start_distance_cm) -> PumpPrediction
+    ProcessSafetyMonitor.evaluate(PumpPrediction) -> SafetyVerdict(violation, reason, ...)
+    DecisionEngine.combine(ml_anomaly: bool, SafetyVerdict) -> DecisionResult
+
+Line-command signature (SEM -> Rule Generator):
+
+    {"line_commands": [{"command": "PUMP ON", "duration_s": 60, "dst_port": 5021}]}
+    -> drop tcp any any -> any 5021 (msg:"Capstone DT command PUMP ON >= 60s"; ...
+       pcre:"/PUMP\s+ON\s+0*(?:<integers >= 60>)(?!\d)/i"; ...)
+
 ---
 
 ## Decision → IPS

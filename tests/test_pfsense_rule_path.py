@@ -25,7 +25,7 @@ class LineCommandRuleTests(unittest.TestCase):
         self.assertEqual(len(rules), 1)
         rule = rules[0]
         self.assertTrue(rule.startswith("drop tcp any any -> any 5021 ("))
-        self.assertIn('pcre:"/PUMP\\s+ON/i"', rule)
+        self.assertIn('pcre:"/PUMP\\s+ON(?!\\s*\\d)/i"', rule)
         self.assertNotIn("192.168.56.10", rule)
 
     def test_sid_is_deterministic(self):
@@ -160,3 +160,36 @@ class SudoPathExpansionTests(unittest.TestCase):
     def test_absolute_path_unchanged(self):
         import pfsense_deployer
         self.assertEqual(pfsense_deployer.expand_user_path("/etc/key"), "/etc/key")
+
+
+class PersistToConfigTests(unittest.TestCase):
+    def make(self, persist_reply):
+        from pfsense_deployer import PfSenseDeployer
+        deployer = PfSenseDeployer("pf", "admin", None, "snort_23719_em0")
+        calls = []
+
+        def fake_ssh(cmd, stdin=None):
+            calls.append((cmd, stdin))
+            if cmd.startswith("cat "):
+                return f"{BEGIN}\n{END}\n"
+            if cmd == "php":
+                return persist_reply
+            return "DEPLOYED\n"
+        deployer._ssh = fake_ssh
+        return deployer, calls
+
+    def test_deploy_saves_rules_to_instance_config(self):
+        deployer, calls = self.make("PERSISTED")
+        deployer.deploy(['drop tcp any any -> any 5021 (msg:"x"; sid:1; rev:1;)'])
+        php = [stdin for cmd, stdin in calls if cmd == "php"]
+        self.assertEqual(len(php), 1)
+        self.assertIn('"uuid"] ?? "") === "23719"', php[0])
+        self.assertIn("customrules", php[0])
+        self.assertIn("write_config", php[0])
+        self.assertIsNone(deployer.last_persist_error)
+
+    def test_persist_failure_keeps_active_rules_and_reports(self):
+        deployer, _ = self.make("NO_INSTANCE")
+        block = deployer.deploy(['drop tcp any any -> any 5021 (msg:"x"; sid:1; rev:1;)'])
+        self.assertEqual(len(block), 1)
+        self.assertIn("NO_INSTANCE", deployer.last_persist_error)

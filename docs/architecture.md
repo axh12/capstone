@@ -198,6 +198,14 @@ SEM extracts a candidate behavioral signature.
 
 Rule Generator converts the candidate signature into a candidate Snort rule.
 
+Process-safety check (ADR-009): the trained model has no Stage 1 level
+feature, so the Digital Twin's lab-tank model predicts each pump command's
+peak level (synchronised read-only from the real tank) and a deterministic
+check flags a predicted overfill (above the HH limit). The Decision Engine
+combines both detectors:
+
+    anomaly = ML anomaly OR process-safety violation
+
 ---
 
 # 10. Enforcement

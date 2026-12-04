@@ -10,6 +10,7 @@ class FakeSerial:
     def __init__(self, stream):
         self._stream = stream  # callable returning the next chunk
         self.written = b""
+        self.out_waiting = 0  # bytes not yet drained to the device
 
     def write(self, data):
         self.written += data
@@ -55,6 +56,19 @@ class PersistentArduinoReadTests(unittest.TestCase):
         self.assertEqual(arduino._command_with_resync("REMOTE ENABLE"), "ACK: REMOTE ENABLED")
         # newline resync before each attempt, then the command itself
         self.assertEqual(arduino._serial.written, b"\nREMOTE ENABLE\n\nREMOTE ENABLE\n")
+
+    def test_blank_line_flood_raises_link_error(self):
+        arduino = make(lambda size: b"\n")
+        with self.assertRaisesRegex(RuntimeError, "blank/control bytes"):
+            arduino._send_and_wait("REMOTE ENABLE", timeout=0.3)
+
+    def test_stuck_output_raises_instead_of_hanging(self):
+        arduino = make(lambda size: b"")
+        arduino._serial.out_waiting = 8  # never drains
+        start = time.monotonic()
+        with self.assertRaisesRegex(RuntimeError, "write timed out"):
+            arduino._resync()
+        self.assertLess(time.monotonic() - start, 3.0)
 
 
 if __name__ == "__main__":

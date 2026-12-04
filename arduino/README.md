@@ -246,3 +246,35 @@ sudo ./dt-venv/bin/python run_automated_response.py --deploy-pfsense
 Packet capture needs root. Each confirmed anomaly with a Modbus FC06 command
 generates a `drop` rule (port 5020) and deploys it to pfSense the same way;
 `--deploy-pfsense` implies `--block`.
+
+## Overfill attack: Twin-only simulation + automatic pfSense rule (ADR-009)
+
+Commands: `PUMP ON <seconds>` (timed run, 1–3600 s) and `STATUS` (answered
+by the Digital Twin) in addition to `PUMP ON` / `PUMP OFF`.
+
+The gateway reads the real tank level (Arduino `STATUS`, read-only), lets the
+Twin predict the command's peak level, and blocks a predicted overfill even
+when the ML model scores the command as normal. A blocked run is simulated
+only in the Twin (which keeps overflowing for `--twin-hold` seconds); the
+real pump never receives it, and the generated `PUMP ON >= Ns` rule is
+deployed to pfSense.
+
+Calibrate once: with the listener, time how long the pump takes to raise the
+level from the empty line (8 cm) to the full line (2 cm), then
+`--tank-fill-rate = 6 / seconds` (cm/s).
+
+```bash
+python3 uart_twin_gateway.py --listen 0.0.0.0:5021 --arduino-port /dev/ttyUSB0 \
+    --deploy-pfsense --tank-fill-rate 0.1
+```
+
+Kali (one command per connection):
+
+```bash
+printf 'STATUS\n'      | nc -w 3 192.168.58.105 5021   # Twin = real level
+printf 'PUMP ON 5\n'   | nc -w 3 192.168.58.105 5021   # normal: real pump runs 5 s
+printf 'PUMP ON 300\n' | nc -w 3 192.168.58.105 5021   # overfill: ACK, Twin only, rule deployed
+printf 'STATUS\n'      | nc -w 3 192.168.58.105 5021   # Twin shows level rising / at the rim
+printf 'PUMP ON 600\n' | nc -w 3 192.168.58.105 5021   # longer run: dropped at pfSense
+printf 'PUMP ON 5\n'   | nc -w 3 192.168.58.105 5021   # short run still allowed
+```

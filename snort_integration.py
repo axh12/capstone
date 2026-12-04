@@ -56,29 +56,72 @@ class SnortRuleManager:
 
     # Only these commands may become line-protocol rules; anything else would
     # need escaping/review before it is placed in a Snort pcre.
+    # ``PUMP ON`` must not also match a timed ``PUMP ON <seconds>``.
     LINE_COMMAND_PATTERNS = {
-        "PUMP ON": r"PUMP\s+ON",
+        "PUMP ON": r"PUMP\s+ON(?!\s*\d)",
         "PUMP OFF": r"PUMP\s+OFF",
     }
+    # Commands that may carry a run duration (``PUMP ON 60``).
+    TIMED_LINE_COMMANDS = {"PUMP ON": r"PUMP\s+ON\s+0*"}
+    MAX_DURATION_S = 3600
+
+    @staticmethod
+    def integer_at_least_regex(minimum: int) -> str:
+        """Regex matching decimal integers >= ``minimum`` (no leading zeros).
+
+        Used so a rule generated from ``PUMP ON 60`` also matches longer runs
+        (``PUMP ON 61``, ``PUMP ON 600``) but not shorter, normal ones.
+        """
+        if minimum < 1:
+            return r"\d+"
+        digits = str(minimum)
+        width = len(digits)
+        options = [rf"[1-9]\d{{{width},}}"]  # more digits
+        for i, ch in enumerate(digits):
+            d = int(ch)
+            if d == 9:
+                continue
+            low = d + 1
+            rest = width - i - 1
+            options.append(digits[:i] + (f"[{low}-9]" if low < 9 else "9")
+                           + (rf"\d{{{rest}}}" if rest else ""))
+        options.append(digits)  # exactly the minimum
+        return "(?:" + "|".join(options) + r")(?!\d)"
 
     def _line_command_rule(self, command: Dict) -> Optional[str]:
         text = str(command.get("command", "")).strip().upper()
         text = " ".join(text.split())
-        pattern = self.LINE_COMMAND_PATTERNS.get(text)
         try:
             port = int(command.get("dst_port"))
         except (TypeError, ValueError):
             return None
-        if pattern is None or not 1 <= port <= 65535:
+        if not 1 <= port <= 65535:
             return None
-        identity = f"LINE_CMD_{text}_PORT{port}".encode()
+        duration = command.get("duration_s")
+        if duration is not None:
+            prefix = self.TIMED_LINE_COMMANDS.get(text)
+            try:
+                duration = int(duration)
+            except (TypeError, ValueError):
+                return None
+            if prefix is None or not 1 <= duration <= self.MAX_DURATION_S:
+                return None
+            pattern = prefix + self.integer_at_least_regex(duration)
+            label = f"{text} >= {duration}s"
+            identity = f"LINE_CMD_{text}_MIN{duration}_PORT{port}".encode()
+        else:
+            pattern = self.LINE_COMMAND_PATTERNS.get(text)
+            if pattern is None:
+                return None
+            label = text
+            identity = f"LINE_CMD_{text}_PORT{port}".encode()
         sid = 1000000 + (int(hashlib.sha256(identity).hexdigest()[:8], 16) % 899999)
         action = "drop" if self.blocking else "alert"
         first_word = text.split()[0]
         # content: fast-pattern prefilter; pcre: tolerate case/whitespace
         # variations of the same command.
         return (
-            f'{action} tcp any any -> any {port} (msg:"Capstone DT command {text}"; '
+            f'{action} tcp any any -> any {port} (msg:"Capstone DT command {label}"; '
             f'flow:to_server,established; content:"{first_word}"; nocase; '
             f'pcre:"/{pattern}/i"; sid:{sid}; rev:1;)'
         )
