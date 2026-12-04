@@ -127,8 +127,9 @@ class CommandParsingTests(unittest.TestCase):
         self.assertEqual(parse_command(b" pump  on  60 \r").text, "PUMP ON 60")
         self.assertEqual(parse_command(b"PUMP ON 060").duration_s, 60)
         self.assertEqual(parse_command(b"STATUS").base, "STATUS")
-        for bad in (b"PUMP ON 0", b"PUMP ON 3601", b"PUMP ON -5", b"PUMP OFF 5",
-                    b"PUMP ON 5 6", b"PUMP ON 1e3"):
+        self.assertEqual(parse_command(b"pump off 600").text, "PUMP OFF 600")
+        for bad in (b"PUMP ON 0", b"PUMP ON 3601", b"PUMP ON -5", b"PUMP OFF 0",
+                    b"PUMP ON 5 6", b"PUMP ON 1e3", b"STATUS 5"):
             self.assertIsNone(parse_command(bad), bad)
 
 
@@ -244,6 +245,31 @@ class NoLevelReadingTests(unittest.TestCase):
             self.assertEqual(forwarder.sent, [])
             self.assertEqual(hits, [])
 
+    def test_attack_without_level_is_confirmed_from_twin_estimate(self):
+        gateway, forwarder, hits = self.make({"p101": 0})   # NO ECHO: no LIT101
+        result = gateway.handle(b"PUMP ON 300")
+        self.assertEqual(result.decision, "BLOCK")
+        self.assertTrue(result.anomaly_confirmed)
+        self.assertIn("Twin estimate", result.safety.reason)
+        self.assertEqual(hits, ["PUMP ON 300"])              # rule hook fired
+        self.assertEqual(forwarder.sent, [])
+
+    def test_drain_without_level_is_confirmed_from_twin_estimate(self):
+        class Fwd(DryRunForwarder):
+            reads_physical = True
+
+            def status(self):
+                return {"p101": 0}
+        hits = []
+        gateway = UartTwinGateway(FakeOrchestrator(["ALLOW"]), Fwd(),
+                                  on_block=lambda c, cl: hits.append(c),
+                                  lab_tank=LabTankModel(DRAIN, clock=Clock()),
+                                  safety_monitor=ProcessSafetyMonitor(100, 0),
+                                  clock=Clock(), timer_factory=FakeTimer)
+        result = gateway.handle(b"PUMP OFF 900")
+        self.assertTrue(result.anomaly_confirmed)
+        self.assertEqual(hits, ["PUMP OFF 900"])
+
     def test_stop_still_forwarded_without_level(self):
         gateway, forwarder, _ = self.make({"p101": 1})
         self.assertEqual(gateway.handle(b"PUMP OFF").decision, "ALLOW")
@@ -282,7 +308,7 @@ class DurationRuleTests(unittest.TestCase):
                 {"line_commands": [{"command": "PUMP ON", "duration_s": bad,
                                     "dst_port": 5021}]}), [])
         self.assertEqual(manager.rules_from_signature(
-            {"line_commands": [{"command": "PUMP OFF", "duration_s": 5, "dst_port": 5021}]}), [])
+            {"line_commands": [{"command": "STATUS", "duration_s": 5, "dst_port": 5021}]}), [])
 
     def test_enforcer_puts_duration_in_signature(self):
         import tempfile
@@ -293,6 +319,134 @@ class DurationRuleTests(unittest.TestCase):
             text = open(os.path.join(tmp, "r.rules")).read()
         self.assertIn("PUMP ON >= 60s", text)
         self.assertNotIn("192.168.56.10", text)
+
+
+DRAIN = LabTankParams(full_distance_cm=2, empty_distance_cm=8, rim_distance_cm=1,
+                      bottom_distance_cm=20, fill_rate_cm_per_s=0.1,
+                      drain_rate_cm_per_s=0.05, default_horizon_s=10)
+
+
+class DrainModelTests(unittest.TestCase):
+    def test_hold_prediction(self):
+        tank = LabTankModel(DRAIN, start_distance_cm=5, clock=Clock())
+        pred = tank.predict_hold(100)            # 5 + 0.05*100 = 10 cm
+        self.assertAlmostEqual(pred.end_distance_cm, 10)
+        self.assertAlmostEqual(pred.min_level_pct, (8 - 10) / 6 * 100)
+        self.assertAlmostEqual(pred.seconds_to_empty, 60)
+        self.assertFalse(pred.runs_dry)
+        self.assertTrue(tank.predict_hold(400).runs_dry)  # 5 + 20 > 20 cm
+        self.assertEqual(tank.state.distance_cm, 5)        # prediction only
+
+    def test_short_hold_stays_above_empty(self):
+        pred = LabTankModel(DRAIN, start_distance_cm=5, clock=Clock()).predict_hold(20)
+        self.assertGreater(pred.min_level_pct, 0)
+        self.assertIsNone(pred.seconds_to_empty)
+
+    def test_hold_then_auto_refill(self):
+        clock = Clock()
+        tank = LabTankModel(DRAIN, start_distance_cm=5, clock=clock)
+        tank.apply_pump(False, 20)               # hold 20 s: 5 -> 6 cm
+        clock.t += 20
+        self.assertAlmostEqual(tank.snapshot()["tank_distance_cm"], 6)
+        self.assertEqual(tank.state.auto, True)
+        clock.t += 50                            # drains to 8 cm (40 s), then auto refill
+        snap = tank.snapshot()
+        self.assertEqual(snap["tank_pump_on"], 1)
+        self.assertLess(snap["tank_distance_cm"], 8)
+
+    def test_long_hold_runs_dry_in_twin(self):
+        clock = Clock()
+        tank = LabTankModel(DRAIN, start_distance_cm=5, clock=clock)
+        tank.apply_pump(False, 600)
+        clock.t += 400
+        snap = tank.snapshot()
+        self.assertEqual(snap["tank_distance_cm"], 20)
+        self.assertEqual(snap["tank_low"], 1)
+
+    def test_drain_violation_and_limits(self):
+        tank = LabTankModel(DRAIN, start_distance_cm=5, clock=Clock())
+        monitor = ProcessSafetyMonitor(100, ll_level_pct=0)
+        bad = monitor.evaluate(tank.predict_hold(100))
+        self.assertTrue(bad.violation)
+        self.assertEqual(bad.limit_name, "LL")
+        self.assertIn("drain", bad.reason)
+        self.assertFalse(monitor.evaluate(tank.predict_hold(20)).violation)
+
+
+class DrainGatewayTests(unittest.TestCase):
+    def make(self, *ml_decisions, distance=5.0):
+        FakeTimer.created = []
+        clock = Clock()
+        forwarder = PhysicalForwarder(distance)
+        hits = []
+        gateway = UartTwinGateway(
+            FakeOrchestrator(ml_decisions), forwarder,
+            on_block=lambda cmd, client: hits.append(cmd),
+            lab_tank=LabTankModel(DRAIN, clock=clock),
+            safety_monitor=ProcessSafetyMonitor(100, 0), twin_hold_s=300,
+            clock=clock, timer_factory=FakeTimer)
+        return gateway, forwarder, hits, clock
+
+    def test_drain_hold_blocked_and_simulated_in_twin_only(self):
+        gateway, forwarder, hits, clock = self.make("ALLOW")
+        result = gateway.handle(b"PUMP OFF 600")
+        self.assertEqual(result.decision, "BLOCK")
+        self.assertTrue(result.safety.violation)
+        self.assertEqual(result.reply, "ACK: REMOTE ENABLED; PUMP OFF")  # deception
+        self.assertEqual(forwarder.sent, [])
+        self.assertEqual(hits, ["PUMP OFF 600"])
+        clock.t += 400
+        status = gateway.handle(b"STATUS")
+        self.assertIn("Distance: 20 cm", status.reply)   # Twin ran dry
+        self.assertEqual(forwarder.distance_cm, 5.0)      # real tank untouched
+
+    def test_short_hold_forwarded_then_auto_mode(self):
+        gateway, forwarder, hits, _ = self.make("ALLOW", "ALLOW")
+        result = gateway.handle(b"PUMP OFF 20")
+        self.assertEqual(result.decision, "ALLOW")
+        self.assertEqual(forwarder.sent, ["PUMP OFF"])
+        timer = FakeTimer.created[-1]
+        self.assertEqual((timer.interval, timer.args[1]), (20, "REMOTE DISABLE"))
+        timer.fire()
+        self.assertEqual(forwarder.sent, ["PUMP OFF", "REMOTE DISABLE"])
+        # next PUMP ON takes control back from auto mode first
+        gateway.handle(b"PUMP ON 2")
+        self.assertEqual(forwarder.sent[-2:], ["REMOTE ENABLE", "PUMP ON"])
+        self.assertEqual(hits, [])
+
+    def test_plain_stop_is_never_vetoed_by_safety(self):
+        gateway, forwarder, _, _ = self.make("ALLOW", distance=7.9)
+        result = gateway.handle(b"PUMP OFF")
+        self.assertEqual(result.decision, "ALLOW")
+        self.assertIsNone(result.safety)
+        self.assertEqual(forwarder.sent, ["PUMP OFF"])
+
+    def test_fallback_drops_longer_holds_only(self):
+        gateway, forwarder, _, _ = self.make("ALLOW", "ALLOW", "ALLOW")
+        gateway.handle(b"PUMP OFF 600")
+        self.assertEqual(gateway.handle(b"PUMP OFF 900").decision, "DROP")
+        self.assertEqual(gateway.handle(b"PUMP OFF").decision, "ALLOW")
+        self.assertEqual(gateway.handle(b"PUMP ON 600").decision, "BLOCK")  # overfill, separate
+
+
+class DrainRuleTests(unittest.TestCase):
+    def test_hold_rule_matches_equal_or_longer_holds_only(self):
+        rule = SnortRuleManager(blocking=True).rules_from_signature(
+            {"line_commands": [{"command": "PUMP OFF", "duration_s": 600, "dst_port": 5021}]})[0]
+        self.assertIn("PUMP OFF >= 600s", rule)
+        pattern = re.compile(re.search(r'pcre:"/(.*)/i"', rule).group(1), re.I)
+        self.assertTrue(pattern.search("PUMP OFF 600\r\n"))
+        self.assertTrue(pattern.search("pump off 1200\n"))
+        self.assertFalse(pattern.search("PUMP OFF 599\n"))
+        self.assertFalse(pattern.search("PUMP OFF\n"))       # emergency stop passes
+        self.assertFalse(pattern.search("PUMP ON 900\n"))
+
+    def test_plain_stop_rule_does_not_match_holds(self):
+        rule = SnortRuleManager(blocking=True).rules_from_signature(
+            {"line_commands": [{"command": "PUMP OFF", "dst_port": 5021}]})[0]
+        pattern = re.compile(re.search(r'pcre:"/(.*)/i"', rule).group(1), re.I)
+        self.assertTrue(pattern.search("PUMP OFF\r\n"))
+        self.assertFalse(pattern.search("PUMP OFF 20\r\n"))
 
 
 if __name__ == "__main__":

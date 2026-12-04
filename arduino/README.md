@@ -278,3 +278,28 @@ printf 'STATUS\n'      | nc -w 3 192.168.58.105 5021   # Twin shows level rising
 printf 'PUMP ON 600\n' | nc -w 3 192.168.58.105 5021   # longer run: dropped at pfSense
 printf 'PUMP ON 5\n'   | nc -w 3 192.168.58.105 5021   # short run still allowed
 ```
+
+## Drain attack: hold the pump off until the tank runs dry (ADR-009 addendum)
+
+`PUMP OFF <seconds>` holds the pump off, then returns the firmware to auto
+level control. With the outlet open the level falls; the Twin predicts the
+lowest level and blocks a hold that would go below the LL limit (default the
+8 cm empty line). Plain `PUMP OFF` (emergency stop) is never blocked by this.
+
+Calibrate the outlet once: `STATUS`, then `PUMP OFF 60`, wait 60 s, `STATUS`
+again; `--tank-drain-rate = (second distance - first distance) / 60` (cm/s).
+
+```bash
+python3 uart_twin_gateway.py --listen 0.0.0.0:5021 --arduino-port /dev/ttyUSB0 \
+    --deploy-pfsense --tank-fill-rate 0.1 --tank-drain-rate 0.05
+```
+
+Kali:
+
+```bash
+printf 'PUMP OFF 10\n'   | nc -w 3 192.168.58.105 5021   # normal short hold (tank well filled)
+printf 'PUMP OFF 900\n'  | nc -w 3 192.168.58.105 5021   # drain: ACK, Twin only, rule deployed
+printf 'STATUS\n'        | nc -w 3 192.168.58.105 5021   # Twin distance growing (draining)
+printf 'PUMP OFF 1800\n' | nc -w 3 192.168.58.105 5021   # longer hold: dropped at pfSense
+printf 'PUMP OFF\n'      | nc -w 3 192.168.58.105 5021   # emergency stop still works
+```

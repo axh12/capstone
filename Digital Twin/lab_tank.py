@@ -7,9 +7,15 @@ treats ``full_distance_cm`` as full and ``empty_distance_cm`` as empty, so::
     level_pct = (empty_distance_cm - distance_cm)
                 / (empty_distance_cm - full_distance_cm) * 100
 
-Level above 100 % means the water is above the "full" line (overfill). The
-model integrates the pump's fill rate (cm of level per second while the pump
-runs, calibrated on the real tank) and an optional drain rate.
+Level above 100 % means the water is above the "full" line (overfill); below
+0 % the water is under the "empty" line, down to the tank bottom (runs dry).
+The model integrates two rates calibrated on the real tank: the net fill rate
+while the pump runs and the outlet's drain rate while it is off.
+
+Control modes mirror the firmware: *remote* (the pump only changes on
+command) and *auto* (refill when the level reaches the empty line, stop at
+the full line). A timed ``PUMP OFF <seconds>`` hold returns to auto mode
+when it ends.
 
 The model is deterministic and has no I/O. It is part of the Digital Twin
 (Physics Engine): it can
@@ -30,14 +36,16 @@ class LabTankParams:
     full_distance_cm: float = 2.0     # firmware FULL_DISTANCE
     empty_distance_cm: float = 8.0    # firmware EMPTY_DISTANCE
     rim_distance_cm: float = 1.0      # water spills over at this distance
-    fill_rate_cm_per_s: float = 0.1   # level rise while the pump runs (calibrate!)
-    drain_rate_cm_per_s: float = 0.0  # level fall while the pump is off
+    bottom_distance_cm: float = 22.0  # sensor distance to the tank bottom (dry)
+    fill_rate_cm_per_s: float = 0.1   # net level rise while the pump runs (calibrate!)
+    drain_rate_cm_per_s: float = 0.0  # level fall through the outlet, pump off (calibrate!)
     flow_l_min: float = 7.0           # flow reported while the pump runs
     default_horizon_s: float = 10.0   # run time assumed for an open-ended PUMP ON
 
     def __post_init__(self) -> None:
-        if not self.rim_distance_cm < self.full_distance_cm < self.empty_distance_cm:
-            raise ValueError("need rim_distance_cm < full_distance_cm < empty_distance_cm")
+        if not (self.rim_distance_cm < self.full_distance_cm < self.empty_distance_cm
+                <= self.bottom_distance_cm):
+            raise ValueError("need rim < full < empty <= bottom distance (cm)")
         if self.fill_rate_cm_per_s <= 0 or self.drain_rate_cm_per_s < 0:
             raise ValueError("fill rate must be > 0 and drain rate >= 0")
         if self.default_horizon_s <= 0:
@@ -72,12 +80,39 @@ class PumpPrediction:
         }
 
 
+@dataclass(frozen=True)
+class HoldPrediction:
+    """What holding the pump off for ``duration_s`` would do (outlet draining)."""
+    start_distance_cm: float
+    duration_s: float
+    end_distance_cm: float       # clamped at the bottom
+    start_level_pct: float
+    min_level_pct: float         # lowest level during the hold
+    seconds_to_empty: Optional[float]  # None if it never reaches the empty line
+    runs_dry: bool               # water would reach the tank bottom
+
+    def as_dict(self) -> Dict[str, float]:
+        return {
+            "start_distance_cm": round(self.start_distance_cm, 2),
+            "duration_s": self.duration_s,
+            "end_distance_cm": round(self.end_distance_cm, 2),
+            "start_level_pct": round(self.start_level_pct, 1),
+            "min_level_pct": round(self.min_level_pct, 1),
+            "seconds_to_empty": None if self.seconds_to_empty is None
+            else round(self.seconds_to_empty, 1),
+            "runs_dry": self.runs_dry,
+        }
+
+
 @dataclass
 class LabTankState:
     distance_cm: float
     pump_on: bool = False
     pump_off_at: Optional[float] = None   # clock time a timed run ends
+    hold_until: Optional[float] = None    # clock time a timed OFF hold ends
+    auto: bool = False                    # firmware auto level control
     overflowed: bool = False              # water reached the rim at some point
+    ran_dry: bool = False                 # water reached the bottom at some point
     updated_at: float = 0.0
 
 
@@ -94,10 +129,10 @@ class LabTankModel:
 
     # -- physics -----------------------------------------------------------
     def _clamp(self, distance_cm: float) -> float:
-        # The level cannot rise above the rim (water spills). Readings below
-        # the firmware's "empty" line (distance > empty) are real and kept;
-        # they simply give a negative level_pct.
-        return max(distance_cm, self.params.rim_distance_cm)
+        # The level cannot rise above the rim (water spills) or fall below
+        # the bottom. Readings under the "empty" line are real (negative %).
+        return min(max(distance_cm, self.params.rim_distance_cm),
+                   self.params.bottom_distance_cm)
 
     def predict(self, duration_s: Optional[float],
                 start_distance_cm: Optional[float] = None) -> PumpPrediction:
@@ -120,35 +155,84 @@ class LabTankModel:
             spills=raw_end <= p.rim_distance_cm,
         )
 
+    def predict_hold(self, duration_s: float,
+                     start_distance_cm: Optional[float] = None) -> HoldPrediction:
+        """Predict holding the pump off (outlet draining) without changing state."""
+        p = self.params
+        if start_distance_cm is None:
+            self.advance()
+            start_distance_cm = self.state.distance_cm
+        duration = float(duration_s)
+        raw_end = start_distance_cm + p.drain_rate_cm_per_s * duration
+        to_empty = None
+        if p.drain_rate_cm_per_s > 0:
+            needed = (p.empty_distance_cm - start_distance_cm) / p.drain_rate_cm_per_s
+            to_empty = max(0.0, needed) if needed <= duration else None
+        elif start_distance_cm >= p.empty_distance_cm:
+            to_empty = 0.0
+        return HoldPrediction(
+            start_distance_cm=start_distance_cm,
+            duration_s=duration,
+            end_distance_cm=min(raw_end, p.bottom_distance_cm),
+            start_level_pct=p.level_pct(start_distance_cm),
+            min_level_pct=min(p.level_pct(start_distance_cm),
+                              p.level_pct(min(raw_end, p.bottom_distance_cm))),
+            seconds_to_empty=to_empty,
+            runs_dry=raw_end >= p.bottom_distance_cm,
+        )
+
     def advance(self, now: Optional[float] = None) -> None:
-        """Integrate the tank from the last update to ``now``."""
+        """Integrate the tank from the last update to ``now`` (event by event)."""
         s, p = self.state, self.params
         now = self.clock() if now is None else now
         t = s.updated_at
-        if now <= t:
-            return
-        if s.pump_on:
-            run_until = now if s.pump_off_at is None else min(now, s.pump_off_at)
-            if run_until > t:
-                s.distance_cm -= p.fill_rate_cm_per_s * (run_until - t)
-                t = run_until
-            if s.pump_off_at is not None and s.pump_off_at <= now:
-                s.pump_on, s.pump_off_at = False, None
-        if not s.pump_on and now > t and p.drain_rate_cm_per_s > 0:
-            s.distance_cm = max(s.distance_cm, min(
-                p.empty_distance_cm, s.distance_cm + p.drain_rate_cm_per_s * (now - t)))
-        if s.distance_cm <= p.rim_distance_cm:
-            s.distance_cm = p.rim_distance_cm
-            s.overflowed = True
-        s.updated_at = now
+        for _ in range(100000):  # bounded: each pass ends at an event or ``now``
+            if t >= now:
+                break
+            if s.pump_on:
+                end = now if s.pump_off_at is None else min(now, s.pump_off_at)
+                if s.auto:  # firmware stops the pump at the full line
+                    end = min(end, t + max(0.0, s.distance_cm - p.full_distance_cm)
+                              / p.fill_rate_cm_per_s)
+                s.distance_cm -= p.fill_rate_cm_per_s * (end - t)
+                t = end
+                if s.distance_cm <= p.rim_distance_cm:
+                    s.distance_cm, s.overflowed = p.rim_distance_cm, True
+                if s.pump_off_at is not None and t >= s.pump_off_at:
+                    s.pump_on, s.pump_off_at = False, None
+                elif s.auto and s.distance_cm <= p.full_distance_cm:
+                    s.pump_on = False
+            else:
+                end = now if s.hold_until is None else min(now, s.hold_until)
+                if s.auto and s.hold_until is None:
+                    if s.distance_cm >= p.empty_distance_cm:
+                        s.pump_on = True  # firmware refills at the empty line
+                        continue
+                    if p.drain_rate_cm_per_s > 0:
+                        end = min(end, t + (p.empty_distance_cm - s.distance_cm)
+                                  / p.drain_rate_cm_per_s)
+                s.distance_cm += p.drain_rate_cm_per_s * (end - t)
+                t = end
+                if s.distance_cm >= p.bottom_distance_cm:
+                    s.distance_cm, s.ran_dry = p.bottom_distance_cm, True
+                if s.hold_until is not None and t >= s.hold_until:
+                    s.hold_until, s.auto = None, True  # hold over: back to auto
+        s.updated_at = max(s.updated_at, now)
 
     # -- Twin operations ---------------------------------------------------
     def apply_pump(self, on: bool, duration_s: Optional[float] = None) -> None:
-        """Apply a pump command to the Twin (optionally a timed run)."""
+        """Apply a pump command to the Twin (remote mode).
+
+        ``PUMP ON <s>``: run, then stop. ``PUMP OFF <s>``: hold off, then
+        return to auto level control. Without a duration the state holds.
+        """
         now = self.clock()
         self.advance(now)
-        self.state.pump_on = bool(on)
-        self.state.pump_off_at = now + duration_s if (on and duration_s) else None
+        s = self.state
+        s.auto = False
+        s.pump_on = bool(on)
+        s.pump_off_at = now + duration_s if (on and duration_s) else None
+        s.hold_until = now + duration_s if (not on and duration_s) else None
 
     def sync_from_physical(self, distance_cm: float, pump_on: Optional[bool] = None) -> None:
         """Read-only synchronisation from a fresh physical reading."""
@@ -157,7 +241,7 @@ class LabTankModel:
         if pump_on is not None and pump_on != self.state.pump_on:
             self.state.pump_on = pump_on
             self.state.pump_off_at = None
-        self.state.overflowed = False
+        self.state.overflowed = self.state.ran_dry = False
         self.state.updated_at = now
 
     def snapshot(self) -> Dict:
@@ -165,10 +249,12 @@ class LabTankModel:
         s, p = self.state, self.params
         return {
             "tank_distance_cm": round(s.distance_cm, 2),
-            "tank_level_pct": round(p.level_pct(s.distance_cm), 1),
+            "tank_level_pct": round(p.level_pct(s.distance_cm), 1) + 0.0,  # no "-0.0"
             "tank_flow_l_min": p.flow_l_min if s.pump_on else 0.0,
             "tank_pump_on": int(s.pump_on),
             "tank_overflow": int(s.overflowed or s.distance_cm < p.full_distance_cm),
+            "tank_low": int(s.ran_dry or s.distance_cm > p.empty_distance_cm),
+            "tank_auto": int(s.auto),
         }
 
     def status_lines(self) -> list:

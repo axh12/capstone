@@ -26,15 +26,17 @@ For every received command:
    pfSense inline Snort (validated with ``snort -T``, then reloaded).
 
 Accepted commands: ``PUMP ON``, ``PUMP ON <seconds>`` (timed run, 1..3600 s),
-``PUMP OFF`` and ``STATUS`` (answered from the Digital Twin, never forwarded).
+``PUMP OFF`` (emergency stop), ``PUMP OFF <seconds>`` (hold the pump off,
+then return the firmware to auto level control) and ``STATUS`` (answered
+from the Digital Twin, never forwarded).
 Detection failures fail closed, except that ``PUMP OFF`` is still forwarded
 because stopping the pump is the safe state. An anomalous ``PUMP OFF`` is
 blocked like any other anomaly.
 
 Process safety (ADR-009): the Twin's lab-tank model, synchronised read-only
 from the real tank, predicts each pump command's peak level. The process-
-safety check flags a predicted overfill; the final verdict is ML anomaly OR
-safety violation. A blocked overfill runs only in the Twin, which keeps its
+safety check flags a predicted overfill (run above HH) or drain (hold below
+LL); the final verdict is ML anomaly OR safety violation. A blocked overfill runs only in the Twin, which keeps its
 simulated (overflowing) state for a hold period instead of resyncing.
 """
 from __future__ import annotations
@@ -45,7 +47,7 @@ import re
 import time
 import threading
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from typing import Callable, Deque, Dict, List, Optional, Protocol, Tuple
 
@@ -60,19 +62,24 @@ TWIN_ACKS: Dict[str, str] = {
     "PUMP ON": "ACK: PUMP ON",
     "PUMP OFF": "ACK: REMOTE ENABLED; PUMP OFF",
 }
+# Firmware replies to the gateway's own mode commands (never client-facing).
+CONTROL_ACKS: Dict[str, str] = {
+    "REMOTE ENABLE": "ACK: REMOTE ENABLED",
+    "REMOTE DISABLE": "ACK: REMOTE DISABLED; AUTO MODE",
+}
 MAX_LINE_BYTES = 64
 CLIENT_ID = "kali-uart"
 TWIN_ID = "digital-twin-uart"
 
 
 MAX_RUN_SECONDS = 3600
-_TIMED_PUMP_ON = re.compile(r"PUMP ON (\d{1,5})")
+_TIMED_PUMP = re.compile(r"(PUMP ON|PUMP OFF) (\d{1,5})")
 
 
 @dataclass(frozen=True)
 class ParsedCommand:
     base: str                      # "PUMP ON", "PUMP OFF" or "STATUS"
-    duration_s: Optional[int] = None
+    duration_s: Optional[int] = None  # ON: run time; OFF: hold time, then auto
 
     @property
     def text(self) -> str:
@@ -85,9 +92,9 @@ def parse_command(raw: bytes) -> Optional[ParsedCommand]:
     text = " ".join(text.split())
     if text in COMMANDS or text == "STATUS":
         return ParsedCommand(text)
-    match = _TIMED_PUMP_ON.fullmatch(text)
-    if match and 1 <= int(match.group(1)) <= MAX_RUN_SECONDS:
-        return ParsedCommand("PUMP ON", int(match.group(1)))
+    match = _TIMED_PUMP.fullmatch(text)
+    if match and 1 <= int(match.group(2)) <= MAX_RUN_SECONDS:
+        return ParsedCommand(match.group(1), int(match.group(2)))
     return None
 
 
@@ -135,7 +142,7 @@ class DryRunForwarder:
 
     def send(self, command: str) -> str:
         self.sent.append(command)
-        return "DRY-RUN: " + TWIN_ACKS[command]
+        return "DRY-RUN: " + {**TWIN_ACKS, **CONTROL_ACKS}[command]
 
     def status(self) -> Optional[Dict]:
         return None  # no physical plant to read
@@ -205,6 +212,9 @@ class UartTwinGateway:
         self._timer_factory = timer_factory
         self._auto_off = None
         self._auto_off_generation = 0
+        # True once Main SCADA was handed back to firmware auto control
+        # (end of a PUMP OFF hold); PUMP ON then needs REMOTE ENABLE first.
+        self._physical_auto = False
 
     # -- telemetry window ---------------------------------------------------
     def _frame_window(self, now: datetime, size: int, client: ClientInfo) -> List[PacketEvent]:
@@ -258,10 +268,22 @@ class UartTwinGateway:
         self.orchestrator.state_manager.transition(state)
         return state
 
+    @staticmethod
+    def _has_process_effect(parsed: ParsedCommand) -> bool:
+        """Commands the safety check evaluates. A plain PUMP OFF is the
+        emergency stop and is never vetoed by the process-safety check."""
+        return parsed.base == "PUMP ON" or (parsed.base == "PUMP OFF" and bool(parsed.duration_s))
+
     def _safety_check(self, parsed: ParsedCommand, physical_distance: Optional[float]):
-        if self.safety_monitor is None or self.lab_tank is None or parsed.base != "PUMP ON":
+        if self.safety_monitor is None or self.lab_tank is None \
+                or not self._has_process_effect(parsed):
             return None
-        prediction = self.lab_tank.predict(parsed.duration_s, start_distance_cm=physical_distance)
+        if parsed.base == "PUMP ON":
+            prediction = self.lab_tank.predict(parsed.duration_s,
+                                               start_distance_cm=physical_distance)
+        else:
+            prediction = self.lab_tank.predict_hold(parsed.duration_s,
+                                                    start_distance_cm=physical_distance)
         return self.safety_monitor.evaluate(prediction)
 
     # -- Main SCADA ---------------------------------------------------------
@@ -273,26 +295,37 @@ class UartTwinGateway:
 
     def _forward(self, parsed: ParsedCommand) -> str:
         self._cancel_auto_off()
+        if parsed.base == "PUMP ON" and self._physical_auto:
+            # Take control back from the firmware's auto mode first.
+            self.forwarder.send("REMOTE ENABLE")
         reply = self.forwarder.send(parsed.base)
+        if parsed.base == "PUMP OFF":
+            self._physical_auto = False  # firmware: PUMP OFF switches to remote
         if parsed.duration_s and "ACK" in reply:
+            # End of a timed run: stop. End of a timed hold: auto control.
+            action = "PUMP OFF" if parsed.base == "PUMP ON" else "REMOTE DISABLE"
             generation = self._auto_off_generation
-            timer = self._timer_factory(parsed.duration_s, self._auto_stop, args=(generation,))
+            timer = self._timer_factory(parsed.duration_s, self._auto_stop,
+                                        args=(generation, action))
             timer.daemon = True
             self._auto_off = timer
             timer.start()
         return reply
 
-    def _auto_stop(self, generation: int) -> None:
-        """End of an approved timed run: stop the real pump."""
+    def _auto_stop(self, generation: int, action: str = "PUMP OFF") -> None:
+        """End of an approved timed run (stop) or hold (back to auto mode)."""
         with self._lock:
             if generation != self._auto_off_generation:
                 return  # superseded by a newer command
             self._auto_off = None
             try:
-                reply = self.forwarder.send("PUMP OFF")
+                reply = self.forwarder.send(action)
+                if action == "REMOTE DISABLE" and "ACK" in reply:
+                    self._physical_auto = True
             except Exception as exc:
                 reply = f"FAILED ({exc})"
-        print(f"{datetime.now():%H:%M:%S} | timed run finished -> Main SCADA PUMP OFF: {reply}",
+        what = "timed run finished" if action == "PUMP OFF" else "hold finished"
+        print(f"{datetime.now():%H:%M:%S} | {what} -> Main SCADA {action}: {reply}",
               flush=True)
 
     def close(self) -> None:
@@ -357,19 +390,26 @@ class UartTwinGateway:
         # Physical -> Twin (read only), then predict the command's effect
         # before it is applied anywhere.
         physical_distance = self._read_physical()
-        if (physical_distance is None and parsed.base == "PUMP ON"
-                and self.safety_monitor is not None
-                and getattr(self.forwarder, "reads_physical", False)):
-            # Without a real level the overfill prediction would rest on a
-            # guess. Fail closed (Twin only); not a confirmed anomaly, so no
-            # rule is generated. PUMP OFF is unaffected.
-            twin_state = self._apply_to_twin(parsed)
-            self._diverge(parsed)
-            return GatewayResult(command, "BLOCK", TWIN_ACKS[parsed.base], False,
-                                 twin_state=twin_state,
-                                 reason="no real tank level (sensor NO ECHO / read failed); "
-                                        "process safety cannot be checked, failed closed")
+        no_real_level = (physical_distance is None and self._has_process_effect(parsed)
+                         and self.safety_monitor is not None
+                         and getattr(self.forwarder, "reads_physical", False))
+        # Without a real reading the prediction starts from the Twin's own
+        # estimate (last real reading, or empty if never synced).
         safety = self._safety_check(parsed, physical_distance)
+        if no_real_level:
+            if safety is not None and safety.violation:
+                # The command overfills/drains even from the Twin's estimate:
+                # a confirmed process-safety anomaly (rule is generated).
+                safety = replace(safety, reason=safety.reason + " [Twin estimate; no real level]")
+            else:
+                # Not provably harmful, but not provably safe for the real
+                # tank either: fail closed in the Twin, no rule.
+                twin_state = self._apply_to_twin(parsed)
+                self._diverge(parsed)
+                return GatewayResult(command, "BLOCK", TWIN_ACKS[parsed.base], False,
+                                     twin_state=twin_state, safety=safety,
+                                     reason="no real tank level (sensor NO ECHO / read failed) "
+                                            "and no predicted violation: failed closed, no rule")
 
         twin_state = self._apply_to_twin(parsed)
         packets = self._frame_window(datetime.now(), len(raw), client)
@@ -433,17 +473,19 @@ def format_result(result: GatewayResult) -> str:
             f"answered from {result.reason}"])
     state = result.twin_state or {}
     if "tank_level_pct" in state:
-        overflow = " OVERFLOW" if state.get("tank_overflow") else ""
+        overflow = (" OVERFLOW" if state.get("tank_overflow") else
+                    " LOW/DRAINED" if state.get("tank_low") else "")
         parts.append(f"Twin tank {state['tank_level_pct']}% ({state['tank_distance_cm']} cm) "
                      f"pump={'ON' if state.get('tank_pump_on') else 'OFF'}{overflow}")
     elif state:
         parts.append(f"Twin p101={state.get('p101')} "
                      f"LIT101={state.get('LIT101')} "
                      f"FIT101={state.get('FIT101')}")
-    if result.safety is not None and result.safety.predicted_peak_level_pct is not None:
+    if result.safety is not None and result.safety.predicted_level_pct is not None:
         flag = "VIOLATION" if result.safety.violation else "ok"
-        parts.append(f"Safety peak {result.safety.predicted_peak_level_pct:.0f}%/"
-                     f"HH {result.safety.hh_limit_pct:.0f}% {flag}")
+        kind = "peak" if result.safety.limit_name == "HH" else "min"
+        parts.append(f"Safety {kind} {result.safety.predicted_level_pct:.0f}%/"
+                     f"{result.safety.limit_name} {result.safety.limit_pct:.0f}% {flag}")
     if result.score is not None:
         ml_flag = result.ml_anomaly if result.ml_anomaly is not None \
             else result.decision == "BLOCK"
@@ -617,13 +659,19 @@ def main() -> int:
     tank.add_argument("--tank-fill-rate", type=float, default=0.1,
                       help="Level rise in cm/s while the pump runs (calibrate on the real tank)")
     tank.add_argument("--tank-drain-rate", type=float, default=0.0,
-                      help="Level fall in cm/s while the pump is off")
+                      help="Level fall in cm/s through the outlet while the pump is off "
+                           "(calibrate; 0 = no outlet, drain check never triggers)")
+    tank.add_argument("--tank-bottom-cm", type=float, default=22.0,
+                      help="Sensor distance to the tank bottom (runs dry)")
     tank.add_argument("--tank-flow", type=float, default=7.0,
                       help="Flow (L/min) the Twin reports while the pump runs")
     tank.add_argument("--tank-horizon", type=float, default=10.0,
                       help="Seconds assumed for an open-ended PUMP ON in the safety check")
     tank.add_argument("--hh-level", type=float, default=100.0,
                       help="High-high level limit in %% for the process-safety check")
+    tank.add_argument("--ll-level", type=float, default=0.0,
+                      help="Low-low level limit in %% (0 = the empty line) for "
+                           "PUMP OFF <seconds> holds")
     tank.add_argument("--twin-hold", type=float, default=300.0,
                       help="Seconds the Twin keeps a blocked (simulated) state before "
                            "resyncing from the real tank")
@@ -680,11 +728,13 @@ def main() -> int:
     from process_safety import ProcessSafetyMonitor
     tank_params = LabTankParams(
         full_distance_cm=args.tank_full_cm, empty_distance_cm=args.tank_empty_cm,
-        rim_distance_cm=args.tank_rim_cm, fill_rate_cm_per_s=args.tank_fill_rate,
+        rim_distance_cm=args.tank_rim_cm, bottom_distance_cm=args.tank_bottom_cm,
+        fill_rate_cm_per_s=args.tank_fill_rate,
         drain_rate_cm_per_s=args.tank_drain_rate, flow_l_min=args.tank_flow,
         default_horizon_s=args.tank_horizon)
     lab_tank = LabTankModel(tank_params)
-    safety = None if args.no_process_safety else ProcessSafetyMonitor(args.hh_level)
+    safety = None if args.no_process_safety else ProcessSafetyMonitor(args.hh_level,
+                                                                       args.ll_level)
     gateway = UartTwinGateway(orchestrator, forwarder, args.window_seconds, on_block=enforcer,
                               lab_tank=lab_tank, safety_monitor=safety,
                               twin_hold_s=args.twin_hold)
@@ -694,7 +744,8 @@ def main() -> int:
     print(f"      Twin tank: {lab_tank.snapshot()['tank_level_pct']}% "
           f"({'synced from real tank' if initial is not None else 'no physical reading; '
              'starts empty'}); empty->full {full_run:.0f}s at {tank_params.fill_rate_cm_per_s} cm/s; "
-          f"process safety {'OFF' if safety is None else f'HH {args.hh_level:.0f}%'}",
+          f"drain {tank_params.drain_rate_cm_per_s} cm/s; process safety "
+          f"{'OFF' if safety is None else f'HH {args.hh_level:.0f}% / LL {args.ll_level:.0f}%'}",
           flush=True)
     if initial is None and getattr(forwarder, "reads_physical", False):
         print("      WARNING: Arduino reports no tank level (Distance: NO ECHO). PUMP ON is "

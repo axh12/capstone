@@ -168,3 +168,23 @@ state-independent (it blocks that run length or longer from then on). The
 fill rate must be calibrated on the real tank (`--tank-fill-rate`). The
 firmware's own full-tank interlock remains the last line of defence on the
 physical plant.
+
+Addendum (2026-12-04): drain attacks. The physical tank has an outlet, so
+holding the pump off empties it. The gateway accepts `PUMP OFF <seconds>`
+(hold the pump off, then hand the firmware back to auto level control with
+`REMOTE DISABLE`; the next `PUMP ON` first sends `REMOTE ENABLE`). The lab-
+tank model adds the outlet drain rate (`--tank-drain-rate`, calibrated), the
+tank bottom (`--tank-bottom-cm`) and the firmware's auto mode; it predicts a
+hold's lowest level. The process-safety check adds a low-low limit
+(`--ll-level`, default 0 % = the empty line): a hold predicted to go below it
+or reach the bottom is a drain anomaly. A blocked hold runs only in the Twin
+(which drains, possibly to dry); the generated rule is `PUMP OFF >= Ns`.
+A plain `PUMP OFF` is the emergency stop: the safety check never vetoes it
+and its rule pattern does not match timed holds.
+
+Addendum (2026-12-04): no real level reading. When the Arduino reports no
+level (sensor NO ECHO), the safety check predicts from the Twin's own
+estimate (last real reading, or empty if never synced). A predicted
+overfill/drain is still a confirmed process-safety anomaly, so its rule is
+generated, deployed and saved to the pfSense config. A command with no
+predicted violation is failed closed in the Twin without a rule.

@@ -59,10 +59,11 @@ class SnortRuleManager:
     # ``PUMP ON`` must not also match a timed ``PUMP ON <seconds>``.
     LINE_COMMAND_PATTERNS = {
         "PUMP ON": r"PUMP\s+ON(?!\s*\d)",
-        "PUMP OFF": r"PUMP\s+OFF",
+        "PUMP OFF": r"PUMP\s+OFF(?!\s*\d)",
     }
-    # Commands that may carry a run duration (``PUMP ON 60``).
-    TIMED_LINE_COMMANDS = {"PUMP ON": r"PUMP\s+ON\s+0*"}
+    # Commands that may carry a duration: run time (``PUMP ON 60``) or
+    # hold-off time (``PUMP OFF 600``).
+    TIMED_LINE_COMMANDS = {"PUMP ON": r"PUMP\s+ON\s+0*", "PUMP OFF": r"PUMP\s+OFF\s+0*"}
     MAX_DURATION_S = 3600
 
     @staticmethod
