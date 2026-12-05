@@ -190,7 +190,9 @@ class UartTwinGateway:
                  on_block: Optional[Callable[[str, ClientInfo], None]] = None,
                  lab_tank=None, safety_monitor=None, twin_hold_s: float = 300.0,
                  clock: Callable[[], float] = time.monotonic,
-                 timer_factory: Callable[..., threading.Timer] = threading.Timer):
+                 timer_factory: Callable[..., threading.Timer] = threading.Timer,
+                 ml_mode: str = "enforce", rule_rate_tolerance: float = 0.2,
+                 safety_rate_margin: float = 0.0):
         if orchestrator.digital_twin is None:
             raise RuntimeError("Digital Twin (Physics Engine) is required")
         self.orchestrator = orchestrator
@@ -210,6 +212,22 @@ class UartTwinGateway:
         self.clock = clock
         self._diverged_until = 0.0  # Twin keeps simulated state until then
         self._timer_factory = timer_factory
+        # "enforce": anomaly = ML OR process-safety violation (ADR-009).
+        # "advisory": the ML score is computed and reported, but only the
+        # process-safety check decides (ADR-010: the SWaT-trained model is
+        # out of distribution for the lab tank).
+        if ml_mode not in ("enforce", "advisory"):
+            raise ValueError("ml_mode must be 'enforce' or 'advisory'")
+        self.ml_mode = ml_mode
+        # Calibration error the network rule thresholds tolerate (see
+        # LabTankModel.always_unsafe_duration_s).
+        self.rule_rate_tolerance = rule_rate_tolerance
+        # The safety check predicts with rates this fraction faster than
+        # calibrated, so a real tank that fills/drains faster than the Twin
+        # believes is still caught (0 = calibrated rates, ADR-009 default).
+        if not 0.0 <= safety_rate_margin < 1.0:
+            raise ValueError("safety_rate_margin must be in [0, 1)")
+        self.safety_rate_margin = safety_rate_margin
         self._auto_off = None
         self._auto_off_generation = 0
         # True once Main SCADA was handed back to firmware auto control
@@ -278,12 +296,15 @@ class UartTwinGateway:
         if self.safety_monitor is None or self.lab_tank is None \
                 or not self._has_process_effect(parsed):
             return None
+        scale = 1.0 + self.safety_rate_margin
         if parsed.base == "PUMP ON":
             prediction = self.lab_tank.predict(parsed.duration_s,
-                                               start_distance_cm=physical_distance)
+                                               start_distance_cm=physical_distance,
+                                               rate_scale=scale)
         else:
             prediction = self.lab_tank.predict_hold(parsed.duration_s,
-                                                    start_distance_cm=physical_distance)
+                                                    start_distance_cm=physical_distance,
+                                                    rate_scale=scale)
         return self.safety_monitor.evaluate(prediction)
 
     # -- Main SCADA ---------------------------------------------------------
@@ -344,9 +365,21 @@ class UartTwinGateway:
                 LOG.exception("Block hook failed (rule generation/deployment)")
         return result
 
-    @staticmethod
-    def _signature_key(parsed: ParsedCommand) -> Tuple[str, Optional[int]]:
-        return parsed.base, parsed.duration_s
+    def rule_min_duration(self, base: str, duration_s: Optional[int]) -> Optional[int]:
+        """Minimum duration a network rule for this timed command should match.
+
+        With the Twin's tank model this is the physics-derived duration that
+        is unsafe from every level (no false positives at the network layer,
+        whatever the tank level); otherwise the observed duration.
+        """
+        if not duration_s or self.lab_tank is None:
+            return duration_s
+        physics = self.lab_tank.always_unsafe_duration_s(base == "PUMP ON",
+                                                         self.rule_rate_tolerance)
+        return duration_s if physics is None else physics
+
+    def _signature_key(self, parsed: ParsedCommand) -> Tuple[str, Optional[int]]:
+        return parsed.base, self.rule_min_duration(parsed.base, parsed.duration_s)
 
     def _matches_blocked(self, parsed: ParsedCommand) -> bool:
         for base, minimum in self.blocked_signatures:
@@ -436,7 +469,8 @@ class UartTwinGateway:
             ml_anomaly, score, threshold = False, None, None
 
         from decision_engine import Decision, DecisionEngine
-        verdict = DecisionEngine.combine(ml_anomaly, safety)
+        enforced_ml = ml_anomaly if self.ml_mode == "enforce" else False
+        verdict = DecisionEngine.combine(enforced_ml, safety)
         if verdict.decision == Decision.ALLOW:
             reply = self._forward(parsed)
             return GatewayResult(command, "ALLOW", reply, True, score, threshold,
@@ -502,8 +536,12 @@ def format_result(result: GatewayResult) -> str:
 class SnortRuleEnforcer:
     """On BLOCK: Rule Generator -> local rules file -> pfSense Snort (background)."""
 
-    def __init__(self, rules_path: str, deployer=None):
+    def __init__(self, rules_path: str, deployer=None,
+                 min_duration_fn: Optional[Callable[[str, Optional[int]], Optional[int]]] = None):
         from snort_integration import SnortRuleManager
+        # Maps (command, observed duration) to the rule's minimum duration;
+        # wired to UartTwinGateway.rule_min_duration (physics-derived).
+        self.min_duration_fn = min_duration_fn
         # Long expiry: the demo rule should stay until explicitly cleared.
         self.rule_manager = SnortRuleManager(rules_path=rules_path, blocking=True,
                                              expiration_seconds=7 * 24 * 3600)
@@ -522,7 +560,10 @@ class SnortRuleEnforcer:
         # destination port. Never the source IP.
         entry = {"command": parsed.base, "dst_port": client.dst_port}
         if parsed.duration_s:
-            entry["duration_s"] = parsed.duration_s
+            minimum = parsed.duration_s
+            if self.min_duration_fn is not None:
+                minimum = self.min_duration_fn(parsed.base, parsed.duration_s) or minimum
+            entry["duration_s"] = minimum
         signature = {"line_commands": [entry]}
         result = self.rule_manager.export_signature(signature)
         for rule in result["rules"]:
@@ -649,6 +690,15 @@ def main() -> int:
     parser.add_argument("--pfsense-config", default="pfsense-deployment.json")
     parser.add_argument("--pfsense-instance", default="snort_23719_em0")
     parser.add_argument("--window-seconds", type=float, default=5.0)
+    parser.add_argument("--ml-mode", choices=("advisory", "enforce"), default="advisory",
+                        help="advisory (default, ADR-010): ML score is reported, process "
+                             "safety decides; enforce: anomaly = ML OR safety (ADR-009)")
+    parser.add_argument("--rule-rate-tolerance", type=float, default=0.2,
+                        help="Fraction the real fill/drain rate may be slower than "
+                             "calibrated; sets the physics-derived Snort rule threshold")
+    parser.add_argument("--safety-rate-margin", type=float, default=0.0,
+                        help="Predict overfill/drain with rates this fraction faster than "
+                             "calibrated (conservative safety check)")
     tank = parser.add_argument_group("lab tank model + process safety (ADR-009)")
     tank.add_argument("--tank-full-cm", type=float, default=2.0,
                       help="Sensor distance at the 'full' line (firmware FULL_DISTANCE)")
@@ -737,7 +787,10 @@ def main() -> int:
                                                                        args.ll_level)
     gateway = UartTwinGateway(orchestrator, forwarder, args.window_seconds, on_block=enforcer,
                               lab_tank=lab_tank, safety_monitor=safety,
-                              twin_hold_s=args.twin_hold)
+                              twin_hold_s=args.twin_hold, ml_mode=args.ml_mode,
+                              rule_rate_tolerance=args.rule_rate_tolerance,
+                              safety_rate_margin=args.safety_rate_margin)
+    enforcer.min_duration_fn = gateway.rule_min_duration
     initial = gateway._read_physical()
     full_run = (tank_params.empty_distance_cm - tank_params.full_distance_cm) \
         / tank_params.fill_rate_cm_per_s

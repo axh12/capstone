@@ -36,6 +36,7 @@ import argparse
 import json
 import logging
 import os
+import re
 import shlex
 import subprocess
 import threading
@@ -62,6 +63,11 @@ def managed_rules(text: str) -> List[str]:
     return rules
 
 
+def _sid(rule: str) -> Optional[str]:
+    match = re.search(r"\bsid:\s*(\d+)\s*;", rule)
+    return match.group(1) if match else None
+
+
 def merge_managed_block(text: str, rules: Iterable[str], replace: bool = False) -> str:
     """Return ``text`` with ``rules`` merged into (or replacing) the managed block."""
     new_rules = [r.strip() for r in rules if r.strip()]
@@ -69,6 +75,10 @@ def merge_managed_block(text: str, rules: Iterable[str], replace: bool = False) 
         if "\n" in rule or not rule.startswith(("alert ", "drop ", "pass ", "reject ")):
             raise ValueError(f"Refusing malformed rule: {rule!r}")
     existing = [] if replace else managed_rules(text)
+    # A regenerated rule (same sid, new text) replaces the old one: Snort
+    # rejects duplicate sids.
+    new_sids = {_sid(rule) for rule in new_rules} - {None}
+    existing = [rule for rule in existing if _sid(rule) not in new_sids]
     merged = list(dict.fromkeys(existing + new_rules))
     block = [BEGIN, *merged, END]
 

@@ -77,15 +77,22 @@ class SSHRuleDeployer:
         rules = [line.strip() for line in Path(path).read_text().splitlines()
                  if line.strip() and not line.lstrip().startswith("#")]
         action = "alert" if self.mode == "legacy" else "drop"
-        pattern = (r'^' + action + r' tcp any any -> any 5020 \(msg:"Capstone Modbus write register [0-9]+ value [0-9]+"; '
-                   r'flow:to_server,established; content:"\|06 [0-9A-F]{2} [0-9A-F]{2} [0-9A-F]{2} [0-9A-F]{2}\|"; '
-                   r'offset:7; depth:5; sid:([0-9]+); rev:1;\)$')
+        # FC06, or one FC16 slot rule; classtype/priority optional so
+        # rules generated before they were added stay deployable.
+        pattern = (r'^' + action + r' tcp any any -> any 5020 \(msg:"Capstone Modbus '
+                   r'(?:write register [0-9]+ value [0-9]+"; flow:to_server,established; '
+                   r'content:"\|06(?: [0-9A-F]{2}){4}\|"; offset:7; depth:5;'
+                   r'|write-multiple register [0-9]+ value [0-9]+ slot [0-9]+"; '
+                   r'flow:to_server,established; content:"\|10(?: [0-9A-F]{2}){2}\|"; offset:7; '
+                   r'depth:3; byte_test:2,>,[0-9]+,10; content:"\|[0-9A-F]{2} [0-9A-F]{2}\|"; '
+                   r'offset:[0-9]+; depth:2;)'
+                   r'(?: classtype:attempted-admin; priority:1;)? sid:(?P<sid>[0-9]+); rev:1;\)$')
         seen = set()
         for rule in rules:
             match = re.fullmatch(pattern, rule)
-            if not match or match[1] in seen:
+            if not match or match['sid'] in seen:
                 raise ValueError("Only distinct generated command-specific rules in the configured mode may be deployed")
-            seen.add(match[1])
+            seen.add(match['sid'])
         return self.request({"operation": "apply", "interface": self.interface,
                              "mode": self.mode, "rules": rules})
 

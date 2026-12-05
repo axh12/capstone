@@ -69,10 +69,13 @@ class ArchitectureContractTests(unittest.TestCase):
             "ports": [5020],
             "modbus_commands": [{"function": 6, "register": 20, "value": 1}],
         })
-        self.assertEqual(len(rules), 1)
-        self.assertIn("tcp any any -> any 5020", rules[0])
+        # One rule per encoding of the same write: FC06 plus FC16 slot rules.
+        self.assertEqual(len(rules), 1 + SnortRuleManager.FC16_SLOTS)
         self.assertIn("06 00 14 00 01", rules[0])
-        self.assertNotIn("192.168.56.10", rules[0])
+        self.assertIn('content:"|10 00 14|"', rules[1])
+        for rule in rules:
+            self.assertIn("tcp any any -> any 5020", rule)
+            self.assertNotIn("192.168.56.10", rule)
 
     def test_telemetry_is_json_serializable(self):
         event = TelemetryEvent.create("test", process={"LIT101": 500.0})

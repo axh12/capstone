@@ -1,0 +1,36 @@
+{
+  "trials": 10,
+  "all_active": true,
+  "persist_errors": 0,
+  "existing_rules_unchanged": true,
+  "active_in_snort_s": {
+    "mean": 0.289,
+    "median": 0.279,
+    "min": 0.242,
+    "max": 0.372
+  },
+  "persist_config_s": {
+    "mean": 0.204,
+    "median": 0.199,
+    "min": 0.183,
+    "max": 0.249
+  },
+  "deploy_total_s": {
+    "mean": 0.493,
+    "median": 0.476,
+    "min": 0.447,
+    "max": 0.577
+  },
+  "remove_total_s": {
+    "mean": 0.609,
+    "median": 0.589,
+    "min": 0.555,
+    "max": 0.716
+  },
+  "generate_ms": {
+    "mean": 0.145,
+    "median": 0.075,
+    "min": 0.05,
+    "max": 0.68
+  }
+}

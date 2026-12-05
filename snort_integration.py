@@ -66,6 +66,9 @@ class SnortRuleManager:
     # hold-off time (``PUMP OFF 600``).
     TIMED_LINE_COMMANDS = {"PUMP ON": r"PUMP\s+ON\s+0*", "PUMP OFF": r"PUMP\s+OFF\s+0*"}
     MAX_DURATION_S = 3600
+    # Standard Snort classification (classification.config) and priority:
+    # an unauthorised write to a process actuator is an admin-level attempt.
+    RULE_CLASS = "classtype:attempted-admin; priority:1;"
 
     @staticmethod
     def integer_at_least_regex(minimum: int) -> str:
@@ -125,8 +128,46 @@ class SnortRuleManager:
         return (
             f'{action} tcp any any -> any {port} (msg:"Capstone DT command {label}"; '
             f'flow:to_server,established; content:"{first_word}"; nocase; '
-            f'pcre:"/{pattern}/i"; sid:{sid}; rev:1;)'
+            f'pcre:"/{pattern}/i"; {self.RULE_CLASS} sid:{sid}; rev:1;)'
         )
+
+    # FC16 rules cover a multi-register write whose block puts the target
+    # register at position 0..FC16_SLOTS-1 (one rule per position).
+    FC16_SLOTS = 8
+
+    def _modbus_write_rules(self, register: int, value: int) -> List[str]:
+        """Rules for writing ``value`` to ``register`` via FC06 and FC16.
+
+        Offsets are absolute in the TCP payload: MBAP header 0-6, function
+        code 7, start register 8-9, quantity 10-11, byte count 12, register
+        values from 13 (two bytes each).
+        """
+        action = "drop" if self.blocking else "alert"
+        val_hex = " ".join(f"{b:02X}" for b in value.to_bytes(2, "big"))
+
+        def sid_for(identity: str) -> int:
+            return 1000000 + (int(hashlib.sha256(identity.encode()).hexdigest()[:8], 16) % 899999)
+
+        fc06 = " ".join(f"{b:02X}" for b in bytes([6]) + register.to_bytes(2, "big")
+                        + value.to_bytes(2, "big"))
+        rules = [
+            f'{action} tcp any any -> any 5020 (msg:"Capstone Modbus write register {register} '
+            f'value {value}"; flow:to_server,established; content:"|{fc06}|"; offset:7; '
+            f'depth:5; {self.RULE_CLASS} sid:{sid_for(f"MODBUS_FC6_REG{register}_VAL{value}")}; '
+            f'rev:1;)'
+        ]
+        for slot in range(min(self.FC16_SLOTS, register + 1)):
+            start = register - slot
+            head = " ".join(f"{b:02X}" for b in bytes([16]) + start.to_bytes(2, "big"))
+            # quantity > slot, and the value at that slot equals ``value``.
+            rules.append(
+                f'{action} tcp any any -> any 5020 (msg:"Capstone Modbus write-multiple register '
+                f'{register} value {value} slot {slot}"; flow:to_server,established; '
+                f'content:"|{head}|"; offset:7; depth:3; byte_test:2,>,{slot},10; '
+                f'content:"|{val_hex}|"; offset:{13 + 2 * slot}; depth:2; {self.RULE_CLASS} '
+                f'sid:{sid_for(f"MODBUS_FC16_REG{register}_VAL{value}_SLOT{slot}")}; rev:1;)'
+            )
+        return rules
 
     def rules_from_signature(self, signature: Dict) -> List[str]:
         """Return Snort rules for concrete source/destination/port tuples.
@@ -147,19 +188,12 @@ class SnortRuleManager:
                 continue
             if not (0 <= function <= 255 and 0 <= register <= 65535 and 0 <= value <= 65535):
                 continue
-            if function != 6:  # FC06 = Write Single Register
+            # FC06 (Write Single Register) or FC16 (Write Multiple Registers)
+            # writing one register: the same write in either encoding gets a
+            # rule, so switching function code does not evade the block.
+            if function not in (6, 16):
                 continue
-            payload = bytes([function]) + register.to_bytes(2, "big") + value.to_bytes(2, "big")
-            hex_payload = " ".join(f"{byte:02X}" for byte in payload)
-            identity = f"MODBUS_FC{function}_REG{register}_VAL{value}".encode()
-            sid = 1000000 + (int(hashlib.sha256(identity).hexdigest()[:8], 16) % 899999)
-            action = "drop" if self.blocking else "alert"
-            msg = f"Capstone Modbus write register {register} value {value}"
-            command_rules.append(
-                f'{action} tcp any any -> any 5020 (msg:"{msg}"; '
-                f'flow:to_server,established; content:"|{hex_payload}|"; offset:7; depth:5; '
-                f'sid:{sid}; rev:1;)'
-            )
+            command_rules.extend(self._modbus_write_rules(register, value))
         # Line-protocol commands (e.g. "PUMP ON" sent over TCP to the Digital
         # Twin command gateway). Like the Modbus rules they match the command
         # payload and destination port, never a source IP.

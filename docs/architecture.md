@@ -214,6 +214,13 @@ combines both detectors:
 
     anomaly = ML anomaly OR process-safety violation
 
+On the pump-command gateway the ML detector runs in advisory mode by
+default (ADR-010): the SWaT-trained model is out of distribution for the
+lab tank, so its score is reported but the process-safety check decides.
+Rules for timed commands use physics-derived thresholds (unsafe from every
+level), so Snort drops state-independent attacks and the Twin handles
+level-dependent ones. Modbus write rules cover FC06 and FC16 encodings.
+
 ---
 
 # 10. Enforcement

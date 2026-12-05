@@ -188,3 +188,53 @@ estimate (last real reading, or empty if never synced). A predicted
 overfill/drain is still a confirmed process-safety anomaly, so its rule is
 generated, deployed and saved to the pfSense config. A command with no
 predicted violation is failed closed in the Twin without a rule.
+
+## ADR-010: Advisory ML on the pump-command path, physics-derived rules, FC16 rule variants
+
+Status: Accepted (2026-12-05)
+
+Context: merging `version4` brought a detector that applies the score
+calibration stored in `anomaly_detection_ensemble.pkl` (FINAL's detector
+ignored it: legacy formula against the calibrated threshold, so the ML never
+fired, ADR-009). With calibration applied, the lab-tank inputs are far
+outside the SWaT training distribution and every pump command scores 1.0:
+under ADR-009 (ML OR safety) every `PUMP ON`/`PUMP OFF` would be blocked
+(end-to-end evaluation: precision 0.653, 0 true negatives). The rules
+generated from a blocked command used its observed duration, so a shorter
+command that still overfills from any level (the tank fills in ~60 s) passed
+pfSense. Modbus rules matched only FC06, so the same write via FC16 evaded them.
+
+Decision:
+
+* `UartTwinGateway(ml_mode=...)`: `enforce` = ADR-009 (ML OR safety);
+  `advisory` = the ML score is computed, logged and reported, but only the
+  process-safety check decides. The live gateway CLI defaults to
+  `--ml-mode advisory` until a model is calibrated on lab-tank telemetry.
+  The Modbus mock lab keeps its own (native-feature) model and ML-based
+  decision. The LLM still takes no part in decisions.
+* Rule thresholds for timed commands are physics-derived
+  (`LabTankModel.always_unsafe_duration_s`): the shortest run that overfills
+  (hold that drains) from *every* level in the operating band (empty..full
+  line) even if the real rate is `--rule-rate-tolerance` (default 20 %)
+  slower than calibrated: `PUMP ON >= 76s`, `PUMP OFF >= 151s` for the lab
+  tank. A network rule therefore never drops a command that is safe at some
+  level; shorter, level-dependent attacks are still blocked by the Twin.
+  The local fallback signature uses the same threshold.
+* Optional conservative safety check (`--safety-rate-margin`, default 0):
+  the Twin predicts with rates that fraction faster than calibrated.
+* Modbus: a confirmed write of value V to register R produces the FC06 rule
+  plus FC16 rules for R at block positions 0..7 (`content` start register at
+  offset 7, `byte_test` quantity > position, `content` V at offset
+  13 + 2*position). All generated rules carry
+  `classtype:attempted-admin; priority:1;`. Writes placing R beyond position
+  7 of an FC16 block are not covered.
+* `merge_managed_block` replaces a managed rule with the same sid (Snort
+  rejects duplicate sids); the SSH/PHP deploy allowlists accept the new formats.
+
+Consequences: on the pump-command path the system's detection quality is
+that of the process-safety check (validated in
+`validation/e2e-eval-20261205`); the ML detector's contribution there is
+reporting only, and is stated as such. Snort drops state-independent attacks
+at pfSense (zero false positives at the network layer), the Twin handles
+level-dependent ones. Verified on pfSense Snort 2.9.20: the new rule formats
+pass `snort -T` and load.

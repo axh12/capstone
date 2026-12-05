@@ -1,0 +1,112 @@
+[
+  {
+    "trial": 1,
+    "sid": 1042643,
+    "active_after_deploy": true,
+    "persist_error": null,
+    "generate_ms": 0.08,
+    "deploy_total_s": 0.577,
+    "active_in_snort_s": 0.372,
+    "persist_config_s": 0.205,
+    "remove_total_s": 0.616
+  },
+  {
+    "trial": 2,
+    "sid": 1309732,
+    "active_after_deploy": true,
+    "persist_error": null,
+    "generate_ms": 0.06,
+    "deploy_total_s": 0.447,
+    "active_in_snort_s": 0.242,
+    "persist_config_s": 0.205,
+    "remove_total_s": 0.562
+  },
+  {
+    "trial": 3,
+    "sid": 1775093,
+    "active_after_deploy": true,
+    "persist_error": null,
+    "generate_ms": 0.68,
+    "deploy_total_s": 0.48,
+    "active_in_snort_s": 0.282,
+    "persist_config_s": 0.198,
+    "remove_total_s": 0.589
+  },
+  {
+    "trial": 4,
+    "sid": 1600872,
+    "active_after_deploy": true,
+    "persist_error": null,
+    "generate_ms": 0.09,
+    "deploy_total_s": 0.468,
+    "active_in_snort_s": 0.267,
+    "persist_config_s": 0.2,
+    "remove_total_s": 0.555
+  },
+  {
+    "trial": 5,
+    "sid": 1673526,
+    "active_after_deploy": true,
+    "persist_error": null,
+    "generate_ms": 0.05,
+    "deploy_total_s": 0.459,
+    "active_in_snort_s": 0.268,
+    "persist_config_s": 0.191,
+    "remove_total_s": 0.588
+  },
+  {
+    "trial": 6,
+    "sid": 1864406,
+    "active_after_deploy": true,
+    "persist_error": null,
+    "generate_ms": 0.11,
+    "deploy_total_s": 0.473,
+    "active_in_snort_s": 0.277,
+    "persist_config_s": 0.196,
+    "remove_total_s": 0.59
+  },
+  {
+    "trial": 7,
+    "sid": 1398608,
+    "active_after_deploy": true,
+    "persist_error": null,
+    "generate_ms": 0.07,
+    "deploy_total_s": 0.46,
+    "active_in_snort_s": 0.277,
+    "persist_config_s": 0.183,
+    "remove_total_s": 0.596
+  },
+  {
+    "trial": 8,
+    "sid": 1016107,
+    "active_after_deploy": true,
+    "persist_error": null,
+    "generate_ms": 0.07,
+    "deploy_total_s": 0.523,
+    "active_in_snort_s": 0.299,
+    "persist_config_s": 0.224,
+    "remove_total_s": 0.573
+  },
+  {
+    "trial": 9,
+    "sid": 1287556,
+    "active_after_deploy": true,
+    "persist_error": null,
+    "generate_ms": 0.18,
+    "deploy_total_s": 0.48,
+    "active_in_snort_s": 0.288,
+    "persist_config_s": 0.192,
+    "remove_total_s": 0.716
+  },
+  {
+    "trial": 10,
+    "sid": 1146554,
+    "active_after_deploy": true,
+    "persist_error": null,
+    "generate_ms": 0.06,
+    "deploy_total_s": 0.566,
+    "active_in_snort_s": 0.317,
+    "persist_config_s": 0.249,
+    "remove_total_s": 0.71
+  }
+]

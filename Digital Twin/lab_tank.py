@@ -128,6 +128,30 @@ class LabTankModel:
         self.state = LabTankState(distance_cm=self._clamp(start), updated_at=clock())
 
     # -- physics -----------------------------------------------------------
+    def always_unsafe_duration_s(self, pump_on: bool,
+                                 rate_tolerance: float = 0.2) -> Optional[int]:
+        """Shortest timed run (``pump_on``) or hold that is unsafe from *any* level.
+
+        The operating envelope is the band between the empty and full lines
+        (the firmware's auto mode keeps the tank there). A run of this length
+        takes even an empty tank past the full line; a hold of this length
+        drains even a full tank below the empty line. ``rate_tolerance``
+        allows the real rate to be that fraction *slower* than calibrated,
+        so the result stays unsafe under calibration error. Being
+        state-independent, it is suitable for a network (Snort) rule; shorter
+        commands depend on the current level and are left to the Twin.
+        Returns None when the model has no drain (a hold can never drain).
+        """
+        if not 0.0 <= rate_tolerance < 1.0:
+            raise ValueError("rate_tolerance must be in [0, 1)")
+        p = self.params
+        rate = p.fill_rate_cm_per_s if pump_on else p.drain_rate_cm_per_s
+        if rate <= 0:
+            return None
+        span = p.empty_distance_cm - p.full_distance_cm
+        # Strictly past the line: one second more than the exact crossing time.
+        return int(span / (rate * (1.0 - rate_tolerance)) + 1e-9) + 1
+
     def _clamp(self, distance_cm: float) -> float:
         # The level cannot rise above the rim (water spills) or fall below
         # the bottom. Readings under the "empty" line are real (negative %).
@@ -135,16 +159,22 @@ class LabTankModel:
                    self.params.bottom_distance_cm)
 
     def predict(self, duration_s: Optional[float],
-                start_distance_cm: Optional[float] = None) -> PumpPrediction:
-        """Predict a pump run without changing the Twin's state."""
+                start_distance_cm: Optional[float] = None,
+                rate_scale: float = 1.0) -> PumpPrediction:
+        """Predict a pump run without changing the Twin's state.
+
+        ``rate_scale`` > 1 predicts with a faster fill than calibrated (a
+        conservative prediction under calibration uncertainty).
+        """
         p = self.params
+        fill = p.fill_rate_cm_per_s * rate_scale
         if start_distance_cm is None:
             self.advance()
             start_distance_cm = self.state.distance_cm
         duration = p.default_horizon_s if duration_s is None else float(duration_s)
-        raw_end = start_distance_cm - p.fill_rate_cm_per_s * duration
+        raw_end = start_distance_cm - fill * duration
         end = max(raw_end, p.rim_distance_cm)
-        to_full = (start_distance_cm - p.full_distance_cm) / p.fill_rate_cm_per_s
+        to_full = (start_distance_cm - p.full_distance_cm) / fill
         return PumpPrediction(
             start_distance_cm=start_distance_cm,
             duration_s=duration,
@@ -156,17 +186,22 @@ class LabTankModel:
         )
 
     def predict_hold(self, duration_s: float,
-                     start_distance_cm: Optional[float] = None) -> HoldPrediction:
-        """Predict holding the pump off (outlet draining) without changing state."""
+                     start_distance_cm: Optional[float] = None,
+                     rate_scale: float = 1.0) -> HoldPrediction:
+        """Predict holding the pump off (outlet draining) without changing state.
+
+        ``rate_scale`` > 1 predicts a faster drain than calibrated.
+        """
         p = self.params
+        drain = p.drain_rate_cm_per_s * rate_scale
         if start_distance_cm is None:
             self.advance()
             start_distance_cm = self.state.distance_cm
         duration = float(duration_s)
-        raw_end = start_distance_cm + p.drain_rate_cm_per_s * duration
+        raw_end = start_distance_cm + drain * duration
         to_empty = None
-        if p.drain_rate_cm_per_s > 0:
-            needed = (p.empty_distance_cm - start_distance_cm) / p.drain_rate_cm_per_s
+        if drain > 0:
+            needed = (p.empty_distance_cm - start_distance_cm) / drain
             to_empty = max(0.0, needed) if needed <= duration else None
         elif start_distance_cm >= p.empty_distance_cm:
             to_empty = 0.0

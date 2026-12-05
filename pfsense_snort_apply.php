@@ -87,15 +87,18 @@ try {
     }
     $by_sid = [];
     if ($operation === 'apply') {
-        $pattern = '/^' . $action . ' tcp any any -> any 5020 \(msg:"Capstone Modbus write register [0-9]+ value [0-9]+"; flow:to_server,established; content:"\|06 [0-9A-F]{2} [0-9A-F]{2} [0-9A-F]{2} [0-9A-F]{2}\|"; offset:7; depth:5; sid:([0-9]+); rev:1;\)$/D';
+        // FC06, or one FC16 slot rule; classtype/priority optional.
+        $pattern = '/^' . $action . ' tcp any any -> any 5020 \(msg:"Capstone Modbus (?:write register [0-9]+ value [0-9]+"; flow:to_server,established; content:"\|06(?: [0-9A-F]{2}){4}\|"; offset:7; depth:5;|write-multiple register [0-9]+ value [0-9]+ slot [0-9]+"; flow:to_server,established; content:"\|10(?: [0-9A-F]{2}){2}\|"; offset:7; depth:3; byte_test:2,>,[0-9]+,10; content:"\|[0-9A-F]{2} [0-9A-F]{2}\|"; offset:[0-9]+; depth:2;)(?: classtype:attempted-admin; priority:1;)? sid:(?P<sid>[0-9]+); rev:1;\)$/D';
         foreach (array_merge($managed, $rules) as $rule) {
             if (!is_string($rule) || !preg_match($pattern, $rule, $match)) {
                 throw new RuntimeException('Only generated command-specific rules are accepted');
             }
-            if (isset($by_sid[$match[1]]) && $by_sid[$match[1]] !== $rule) {
+            if (isset($by_sid[$match['sid']]) && $by_sid[$match['sid']] !== $rule
+                    && !in_array($rule, $rules, true)) {
                 throw new RuntimeException('SID conflicts with an existing managed rule');
             }
-            $by_sid[$match[1]] = $rule;
+            // A regenerated rule (same sid, new text) replaces the managed one.
+            $by_sid[$match['sid']] = $rule;
         }
         if (count($by_sid) > 1000) { throw new RuntimeException('Too many managed rules'); }
     }
